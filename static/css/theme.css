@@ -1,0 +1,330 @@
+@font-face {
+  font-family: "AngelWish";
+  src: url("../fonts/AngelWish.ttf") format("truetype");
+}
+
+:root {
+  --night: #030303;
+  --iron: #ffffff;
+  --ember: #ffffff;
+  --ember-soft: rgba(255, 255, 255, 0.08);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+.bg-night {
+  background-color: var(--night);
+}
+
+.text-iron {
+  color: var(--iron);
+}
+
+.text-ember {
+  color: var(--ember);
+}
+
+.text-iron-soft {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.text-iron-faint {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.bg-noise {
+  position: relative;
+  background: #08090c;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.bg-noise::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #050505;
+  background-image:
+    linear-gradient(180deg, rgba(5, 5, 5, 0.72), rgba(5, 5, 5, 0.88)),
+    url("../img/logo-bw.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(20px) brightness(0.55) contrast(1.1);
+  opacity: 0.9;
+  z-index: -2;
+  pointer-events: none;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #050505;
+  background-image:
+    linear-gradient(180deg, rgba(5, 5, 5, 0.72), rgba(5, 5, 5, 0.88)),
+    url("../img/logo-bw.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(20px) brightness(0.55) contrast(1.1);
+  opacity: 0.9;
+  z-index: -3;
+  pointer-events: none;
+}
+
+.bg-noise::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(255, 255, 255, 0.04),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 80% 0%,
+      rgba(255, 255, 255, 0.05),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 40% 80%,
+      rgba(255, 255, 255, 0.02),
+      transparent 35%
+    );
+  opacity: 0.6;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(255, 255, 255, 0.04),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 80% 0%,
+      rgba(255, 255, 255, 0.05),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 40% 80%,
+      rgba(255, 255, 255, 0.02),
+      transparent 35%
+    );
+  opacity: 0.6;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.05)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  border-radius: 14px;
+}
+
+.nav-link {
+  color: var(--ember);
+  transition:
+    color 0.15s ease,
+    text-shadow 0.15s ease;
+}
+
+.nav-link:hover {
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.font-brand {
+  font-family: "AngelWish", serif;
+  letter-spacing: 0.05em;
+  text-transform: none; /* Usually these fonts look better in their natural casing */
+}
+
+.btn-ember {
+  background: linear-gradient(120deg, #ffffff, #e0e0e0);
+  color: #0b0b0f;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(255, 255, 255, 0.35);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.btn-ember:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(255, 255, 255, 0.45);
+}
+
+/* Glassmorphism Form Containers */
+.glass-panel {
+  background: rgba(15, 15, 20, 0.65);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.125);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+  border-radius: 20px;
+}
+
+/* Premium Input Styling */
+.input-premium {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  width: 100%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.input-premium:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05);
+}
+
+/* Animated Background Gradient for auth pages */
+.auth-gradient {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(20, 20, 25, 0.9) 0%,
+    #030303 100%
+  );
+  position: relative;
+}
+
+.auth-blob {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: rgba(255, 255, 255, 0.03);
+  filter: blur(80px);
+  border-radius: 50%;
+  z-index: -1;
+  animation: float 20s infinite alternate;
+}
+
+@keyframes float {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(50px, 20px) scale(1.1);
+  }
+  100% {
+    transform: translate(-20px, 50px) scale(0.9);
+  }
+}
+
+.auth-title {
+  font-family: "AngelWish", serif;
+  background: linear-gradient(180deg, #fff 0%, #aaa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+}
+
+.section-title {
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  background: linear-gradient(120deg, rgba(8, 9, 12, 0.7), rgba(8, 9, 12, 0.9));
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../img/logo-bw.png") center/contain no-repeat;
+  opacity: 0.12;
+  filter: drop-shadow(0 0 12px rgba(0, 0, 0, 0.8));
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  padding: 32px;
+  z-index: 1;
+}
+
+/* Overrides to ensure the background image sits on the full canvas */
+.bg-noise {
+  background: transparent;
+}
+
+.bg-noise::before,
+.bg-noise::after {
+  content: none !important;
+}
+/* Global Form Elements Styling */
+.auth-input-wrapper input,
+.auth-input-wrapper select,
+.auth-input-wrapper textarea {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+  padding: 0.75rem 1.25rem !important;
+  width: 100% !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  font-size: 0.95rem !important;
+}
+
+.auth-input-wrapper input:focus,
+.auth-input-wrapper select:focus,
+.auth-input-wrapper textarea:focus {
+  outline: none !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Prevent browser autofill from changing the background color */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #0b0b0f inset !important;
+  -webkit-text-fill-color: white !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.auth-input-wrapper select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='rgba(255,255,255,0.4)'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.25rem;
+  padding-right: 2.5rem !important;
+}
+
+.auth-input-wrapper select option {
+  background: #1a1a1a;
+  color: white;
+}

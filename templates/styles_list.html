@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Tattoo Styles</h1>
+<div class="grid md:grid-cols-3 gap-4">
+    {% for style in styles %}
+        <div class="bg-white rounded shadow-sm p-4">
+            <h3 class="font-semibold">{{ style.name }}</h3>
+            <p class="text-sm text-slate-700 mt-1">{{ style.description|truncatewords:20 }}</p>
+            {% if style.origin %}<p class="text-xs text-slate-500 mt-1">Origin: {{ style.origin }}</p>{% endif %}
+            {% if style.meaning %}<p class="text-xs text-slate-500 mt-1">Meaning: {{ style.meaning|truncatewords:15 }}</p>{% endif %}
+        </div>
+    {% empty %}
+        <p>No styles yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+
+
+

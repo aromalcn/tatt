@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-semibold">Memory Shelf</h1>
+    {% if user.is_authenticated and user.role == "artist" %}
+        <a class="bg-amber-600 text-white px-3 py-2 rounded hover:bg-amber-700" href="{% url 'memory-shelf-create' %}">Add memory</a>
+    {% endif %}
+</div>
+<div class="grid md:grid-cols-3 gap-4">
+    {% for item in items %}
+        <div class="bg-white rounded shadow-sm p-4">
+            <h3 class="font-semibold">{{ item.title }}</h3>
+            <p class="text-xs text-slate-500 mb-1">by {{ item.artist.user.get_full_name|default:item.artist.user.username }}</p>
+            <p class="text-sm text-slate-700">{{ item.story|truncatewords:25 }}</p>
+        </div>
+    {% empty %}
+        <p>No memory items yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+
+
+

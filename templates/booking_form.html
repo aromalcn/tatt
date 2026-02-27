@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 auth-gradient relative overflow-hidden">
+    <!-- Animated background blobs -->
+    <div class="auth-blob" style="top: -5%; left: 10%; background: rgba(255, 255, 255, 0.04);"></div>
+    <div class="auth-blob" style="bottom: 5%; right: 10%; animation-delay: -4s; background: rgba(255, 255, 255, 0.02);"></div>
+
+    <div class="max-w-2xl w-full glass-panel p-10 relative z-10">
+        <div class="text-center mb-10">
+            <h1 class="text-5xl auth-title mb-2">Book Session</h1>
+            <p class="text-iron/60 text-sm">Secure your slot with our master artists</p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Artist and Service Selection -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Artist</label>
+                    <div class="relative auth-input-wrapper">
+                        {{ form.artist }}
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Service</label>
+                    <div class="relative auth-input-wrapper">
+                        {{ form.service }}
+                    </div>
+                </div>
+
+                <!-- Date and Time -->
+                <div class="md:col-span-2 space-y-1.5">
+                    <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Preferred Date & Time</label>
+                    <div class="relative auth-input-wrapper">
+                        {{ form.scheduled_for }}
+                    </div>
+                    {% if form.scheduled_for.help_text %}
+                        <p class="text-[10px] text-iron/30 px-1 leading-relaxed">{{ form.scheduled_for.help_text }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Guest Info (if not authenticated) -->
+                {% if not user.is_authenticated %}
+                    <div class="md:col-span-2 mt-4 pt-4 border-t border-white/5">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 mb-4 px-1">Contact Details</p>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Full Name</label>
+                        <div class="relative auth-input-wrapper">
+                            {{ form.guest_name }}
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Email Address</label>
+                        <div class="relative auth-input-wrapper">
+                            {{ form.guest_email }}
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Phone Number</label>
+                        <div class="relative auth-input-wrapper">
+                            {{ form.guest_phone }}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Notes -->
+                <div class="md:col-span-2 space-y-1.5">
+                    <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Design Notes / Concept</label>
+                    <div class="relative auth-input-wrapper">
+                        {{ form.notes }}
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-ember w-full py-4 text-base tracking-widest uppercase hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 mt-6" type="submit">
+                Request Appointment
+            </button>
+        </form>
+
+        <div class="mt-8 text-center">
+            <p class="text-[11px] text-iron/30">
+                By submitting, you agree to our studio policies regarding deposits and cancellations.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

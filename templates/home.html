@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid gap-8">
+    <section class="hero">
+        <div class="hero-content text-center max-w-4xl mx-auto py-12">
+            <h1 class="text-4xl md:text-6xl font-bold font-brand text-ember drop-shadow mb-4">Oja Tattoo & Piercing</h1>
+            <p class="text-iron/80 max-w-2xl mx-auto">Browse flash, book sessions, and explore artists who specialize in
+                your favorite styles.</p>
+        </div>
+    </section>
+
+    <!-- Main Booking Attraction -->
+    <section class="grid md:grid-cols-2 gap-6">
+        <a href="{% url 'booking-create' %}?type=tattoo"
+            class="group relative overflow-hidden rounded-2xl border border-ember/20 bg-gradient-to-br from-night to-[#1a1a1a] p-10 text-center transition-all duration-300 hover:border-ember hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] hover:-translate-y-1">
+            <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.1),transparent_70%)] opacity-0 transition-opacity group-hover:opacity-100">
+            </div>
+            <h2 class="relative text-3xl font-bold text-ember mb-3 tracking-wide group-hover:text-white">Book Tattoo
+            </h2>
+            <p class="relative text-iron/70 group-hover:text-iron">Custom Art • Cover-ups • Flash</p>
+        </a>
+
+        <a href="{% url 'booking-create' %}?type=piercing"
+            class="group relative overflow-hidden rounded-2xl border border-ember/20 bg-gradient-to-br from-night to-[#1a1a1a] p-10 text-center transition-all duration-300 hover:border-ember hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] hover:-translate-y-1">
+            <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.1),transparent_70%)] opacity-0 transition-opacity group-hover:opacity-100">
+            </div>
+            <h2 class="relative text-3xl font-bold text-ember mb-3 tracking-wide group-hover:text-white">Book
+                Piercing</h2>
+            <p class="relative text-iron/70 group-hover:text-iron">Ear • Body • Jewelry Styling</p>
+        </a>
+    </section>
+
+    <section class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-ember">Announcements</h2>
+            <a class="nav-link text-sm" href="{% url 'announcements' %}">View all</a>
+        </div>
+        {% if announcements %}
+        <div class="grid md:grid-cols-2 gap-4">
+            {% for a in announcements %}
+            <article class="bg-night/60 border border-ember-soft rounded p-4">
+                <h3 class="font-semibold text-iron">{{ a.title }}</h3>
+                <p class="text-sm text-iron/80 mt-1">{{ a.message }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-iron/70">No active announcements.</p>
+        {% endif %}
+    </section>
+
+    <section>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-ember">Flash Marketplace</h2>
+            <a class="nav-link text-sm" href="{% url 'flash-list' %}">View flash</a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+            {% for flash in flash_designs %}
+            <div class="card p-4">
+                <h3 class="font-semibold text-iron">{{ flash.title }}</h3>
+                <p class="text-xs text-iron/70">by {{ flash.artist.user.get_full_name|default:flash.artist.user.username
+                    }}</p>
+                <p class="text-sm mt-2 text-iron/80">{{ flash.description|truncatewords:20 }}</p>
+                <p class="mt-2 text-ember font-semibold">{% if flash.price %}${{ flash.price }}{% else %}Contact for
+                    price{% endif %}</p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-iron/70">No flash available yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-ember">Featured Artists</h2>
+            <a class="nav-link text-sm" href="{% url 'artist-list' %}">Browse artists</a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+            {% for artist in artists %}
+            <div class="card p-4">
+                <h3 class="font-semibold text-iron">{{ artist.user.get_full_name|default:artist.user.username }}
+                </h3>
+                <p class="text-sm text-iron/80">Experience: {{ artist.experience_years }} yrs</p>
+                <p class="text-xs text-iron/60 mt-1">Styles: (Display temporarily disabled)</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section>
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-ember">Services</h2>
+            <a class="nav-link text-sm" href="{% url 'service-list' %}">View services</a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+            {% for service in services %}
+            <div class="card p-4">
+                <h3 class="font-semibold text-iron">{{ service.name }}</h3>
+                <p class="text-sm text-iron/80">{{ service.description|truncatewords:15 }}</p>
+                <p class="mt-2 text-ember font-semibold">${{ service.price }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </section>
+</div>
+{% endblock %}

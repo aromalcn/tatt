@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Gallery</h1>
+<form method="get" class="bg-white rounded shadow-sm p-4 mb-4 flex flex-wrap gap-4 items-end">
+    <div>
+        <label class="text-sm block">Style</label>
+        <select name="style" class="border rounded px-2 py-1">
+            <option value="">Any</option>
+            {% for s in styles %}
+                <option value="{{ s.id }}" {% if request.GET.style == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="text-sm block">Artist</label>
+        <select name="artist" class="border rounded px-2 py-1">
+            <option value="">Any</option>
+            {% for a in artists %}
+                <option value="{{ a.id }}" {% if request.GET.artist == a.id|stringformat:'s' %}selected{% endif %}>{{ a.user.get_full_name|default:a.user.username }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="bg-amber-600 text-white px-3 py-2 rounded hover:bg-amber-700" type="submit">Filter</button>
+</form>
+
+<div class="grid md:grid-cols-3 gap-4">
+    {% for art in artworks %}
+        <div class="bg-white rounded shadow-sm p-4">
+            <h3 class="font-semibold">{{ art.title }}</h3>
+            <p class="text-sm text-slate-700">{{ art.description|truncatewords:20 }}</p>
+            <p class="text-xs text-slate-500 mt-1">Artist: {{ art.artist.user.get_full_name|default:art.artist.user.username }}</p>
+            {% if art.style %}<p class="text-xs text-slate-500">Style: {{ art.style.name }}</p>{% endif %}
+        </div>
+    {% empty %}
+        <p>No artworks yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+
+
+

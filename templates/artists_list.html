@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Artists</h1>
+<div class="grid md:grid-cols-3 gap-4">
+    {% for artist in artists %}
+        <a href="{% url 'artist-detail' artist.pk %}" class="block bg-white rounded shadow-sm p-4 hover:shadow-md transition">
+            <h3 class="font-semibold">{{ artist.user.get_full_name|default:artist.user.username }}</h3>
+            <p class="text-sm text-slate-700 mt-1">{{ artist.bio|truncatewords:20 }}</p>
+            <p class="text-xs text-slate-500 mt-2">Styles: {% for st in artist.styles.all %}{{ st.name }}{% if not forloop.last %}, {% endif %}{% empty %}TBD{% endfor %}</p>
+        </a>
+    {% empty %}
+        <p>No artists yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+
+
+

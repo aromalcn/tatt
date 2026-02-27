@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Add Memory Shelf Item</h1>
+<form method="post" enctype="multipart/form-data" class="bg-white rounded shadow-sm p-6 space-y-4">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        <div>
+            <label class="block text-sm font-medium">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+    <button class="bg-amber-600 text-white px-4 py-2 rounded hover:bg-amber-700" type="submit">Save</button>
+</form>
+{% endblock %}
+
+
+
+

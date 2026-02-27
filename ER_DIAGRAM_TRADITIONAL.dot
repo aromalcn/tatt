@@ -1,0 +1,243 @@
+digraph ER_Diagram {
+    rankdir=LR;
+    node [fontname="Arial", fontsize=10];
+    
+    // ========== ENTITIES (Rectangles) ==========
+    node [shape=box, style="rounded,filled", fillcolor=white, width=2, height=1];
+    
+    User [label="USER"];
+    UserProfile [label="USERPROFILE"];
+    ArtistProfile [label="ARTISTPROFILE"];
+    TattooStyle [label="TATTOOSTYLE"];
+    Service [label="SERVICE"];
+    Artwork [label="ARTWORK"];
+    FlashDesign [label="FLASHDESIGN"];
+    MemoryShelfItem [label="MEMORYSHELFITEM"];
+    GratitudeGift [label="GRATITUDEGIFT"];
+    Booking [label="BOOKING"];
+    Announcement [label="ANNOUNCEMENT"];
+    
+    // ========== ATTRIBUTES (Ovals) ==========
+    node [shape=ellipse, style="filled", fillcolor=lightgray, width=1.2, height=0.6];
+    
+    // USER attributes
+    user_id [label="user_id\n(PK)"];
+    username [label="username"];
+    email [label="email"];
+    password_hash [label="password_hash"];
+    role [label="role"];
+    date_joined [label="date_joined"];
+    
+    // USERPROFILE attributes
+    profile_id [label="profile_id\n(PK)"];
+    phone [label="phone"];
+    avatar [label="avatar"];
+    
+    // ARTISTPROFILE attributes
+    artist_id [label="artist_id\n(PK)"];
+    bio [label="bio"];
+    experience_years [label="experience_years"];
+    instagram_handle [label="instagram_handle"];
+    availability_notes [label="availability_notes"];
+    
+    // TATTOOSTYLE attributes
+    style_id [label="style_id\n(PK)"];
+    style_name [label="name"];
+    style_description [label="description"];
+    origin [label="origin"];
+    meaning [label="meaning"];
+    
+    // SERVICE attributes
+    service_id [label="service_id\n(PK)"];
+    service_name [label="name"];
+    service_description [label="description"];
+    price [label="price"];
+    duration_minutes [label="duration_minutes"];
+    
+    // ARTWORK attributes
+    artwork_id [label="artwork_id\n(PK)"];
+    artwork_title [label="title"];
+    artwork_description [label="description"];
+    artwork_image [label="image"];
+    artwork_created_at [label="created_at"];
+    
+    // FLASHDESIGN attributes
+    flash_id [label="flash_id\n(PK)"];
+    flash_title [label="title"];
+    flash_description [label="description"];
+    flash_price [label="price"];
+    is_sold [label="is_sold"];
+    flash_image [label="image"];
+    flash_created_at [label="created_at"];
+    
+    // MEMORYSHELFITEM attributes
+    memory_id [label="memory_id\n(PK)"];
+    memory_title [label="title"];
+    story [label="story"];
+    memory_image [label="image"];
+    memory_created_at [label="created_at"];
+    
+    // GRATITUDEGIFT attributes
+    gift_id [label="gift_id\n(PK)"];
+    gift_title [label="title"];
+    message [label="message"];
+    gift_image [label="image"];
+    approved [label="approved"];
+    gift_created_at [label="created_at"];
+    
+    // BOOKING attributes
+    booking_id [label="booking_id\n(PK)"];
+    guest_name [label="guest_name"];
+    guest_email [label="guest_email"];
+    guest_phone [label="guest_phone"];
+    scheduled_for [label="scheduled_for"];
+    status [label="status"];
+    notes [label="notes"];
+    booking_created_at [label="created_at"];
+    updated_at [label="updated_at"];
+    
+    // ANNOUNCEMENT attributes
+    announcement_id [label="announcement_id\n(PK)"];
+    announcement_title [label="title"];
+    announcement_message [label="message"];
+    starts_at [label="starts_at"];
+    ends_at [label="ends_at"];
+    
+    // ========== RELATIONSHIPS (Diamonds) ==========
+    node [shape=diamond, style="filled", fillcolor=lightyellow, width=1, height=0.8];
+    
+    R1 [label="has"];
+    R2 [label="is_artist"];
+    R3 [label="creates"];
+    R4 [label="posts"];
+    R5 [label="adds"];
+    R6 [label="makes"];
+    R7 [label="for"];
+    R8 [label="tags_artwork"];
+    R9 [label="tags_flash"];
+    R10 [label="specializes"];
+    R11 [label="submits"];
+    R12 [label="assigned"];
+    
+    // ========== CONNECT ATTRIBUTES TO ENTITIES ==========
+    edge [style=solid, arrowhead=none, color=black];
+    
+    User -> user_id;
+    User -> username;
+    User -> email;
+    User -> password_hash;
+    User -> role;
+    User -> date_joined;
+    
+    UserProfile -> profile_id;
+    UserProfile -> phone;
+    UserProfile -> avatar;
+    
+    ArtistProfile -> artist_id;
+    ArtistProfile -> bio;
+    ArtistProfile -> experience_years;
+    ArtistProfile -> instagram_handle;
+    ArtistProfile -> availability_notes;
+    
+    TattooStyle -> style_id;
+    TattooStyle -> style_name;
+    TattooStyle -> style_description;
+    TattooStyle -> origin;
+    TattooStyle -> meaning;
+    
+    Service -> service_id;
+    Service -> service_name;
+    Service -> service_description;
+    Service -> price;
+    Service -> duration_minutes;
+    
+    Artwork -> artwork_id;
+    Artwork -> artwork_title;
+    Artwork -> artwork_description;
+    Artwork -> artwork_image;
+    Artwork -> artwork_created_at;
+    
+    FlashDesign -> flash_id;
+    FlashDesign -> flash_title;
+    FlashDesign -> flash_description;
+    FlashDesign -> flash_price;
+    FlashDesign -> is_sold;
+    FlashDesign -> flash_image;
+    FlashDesign -> flash_created_at;
+    
+    MemoryShelfItem -> memory_id;
+    MemoryShelfItem -> memory_title;
+    MemoryShelfItem -> story;
+    MemoryShelfItem -> memory_image;
+    MemoryShelfItem -> memory_created_at;
+    
+    GratitudeGift -> gift_id;
+    GratitudeGift -> gift_title;
+    GratitudeGift -> message;
+    GratitudeGift -> gift_image;
+    GratitudeGift -> approved;
+    GratitudeGift -> gift_created_at;
+    
+    Booking -> booking_id;
+    Booking -> guest_name;
+    Booking -> guest_email;
+    Booking -> guest_phone;
+    Booking -> scheduled_for;
+    Booking -> status;
+    Booking -> notes;
+    Booking -> booking_created_at;
+    Booking -> updated_at;
+    
+    Announcement -> announcement_id;
+    Announcement -> announcement_title;
+    Announcement -> announcement_message;
+    Announcement -> starts_at;
+    Announcement -> ends_at;
+    
+    // ========== CONNECT ENTITIES TO RELATIONSHIPS ==========
+    edge [style=bold, arrowhead=none, color=blue, label=""];
+    
+    User -> R1 [label="1"];
+    R1 -> UserProfile [label="1"];
+    
+    User -> R2 [label="1"];
+    R2 -> ArtistProfile [label="0..1"];
+    
+    ArtistProfile -> R3 [label="1"];
+    R3 -> Artwork [label="M"];
+    
+    ArtistProfile -> R4 [label="1"];
+    R4 -> FlashDesign [label="M"];
+    
+    ArtistProfile -> R5 [label="1"];
+    R5 -> MemoryShelfItem [label="M"];
+    
+    User -> R6 [label="1"];
+    R6 -> Booking [label="M"];
+    
+    Service -> R7 [label="1"];
+    R7 -> Booking [label="M"];
+    
+    TattooStyle -> R8 [label="1"];
+    R8 -> Artwork [label="M"];
+    
+    TattooStyle -> R9 [label="1"];
+    R9 -> FlashDesign [label="M"];
+    
+    TattooStyle -> R10 [label="1"];
+    R10 -> ArtistProfile [label="M"];
+    
+    User -> R11 [label="1"];
+    R11 -> GratitudeGift [label="M"];
+    
+    ArtistProfile -> R12 [label="1"];
+    R12 -> Booking [label="M"];
+    
+    // ========== LAYOUT HINTS ==========
+    {rank=same; User; UserProfile; ArtistProfile}
+    {rank=same; TattooStyle; Service}
+    {rank=same; Artwork; FlashDesign; MemoryShelfItem}
+    {rank=same; Booking; GratitudeGift; Announcement}
+}
+
+
