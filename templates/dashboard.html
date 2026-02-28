@@ -72,9 +72,9 @@
                                 </div>
                                 <div class="text-right">
                                     <p class="text-xs text-iron/40 font-mono">{{ booking.scheduled_for|date:"M d, Y @ H:i" }}</p>
-                                    <div class="mt-2 flex gap-2 justify-end">
-                                        <button class="text-[10px] uppercase font-bold tracking-widest text-green-400 hover:text-white transition">Approve</button>
-                                        <button class="text-[10px] uppercase font-bold tracking-widest text-red-400 hover:text-white transition">Decline</button>
+                                    <div class="mt-2 flex gap-4 justify-end">
+                                        <a href="{% url 'update-booking-status' booking.id 'approved' %}" class="text-[10px] uppercase font-bold tracking-widest text-green-400 hover:text-white transition">Approve</a>
+                                        <a href="{% url 'update-booking-status' booking.id 'rejected' %}" class="text-[10px] uppercase font-bold tracking-widest text-red-400 hover:text-white transition">Decline</a>
                                     </div>
                                 </div>
                             </div>
@@ -103,7 +103,7 @@
                                     <span class="{% if flash.is_sold %}text-red-400/60{% else %}text-green-400{% endif %}">
                                         {% if flash.is_sold %}Sold Out{% else %}Available{% endif %}
                                     </span>
-                                    <a href="#" class="text-white/40 hover:text-white transition">Edit</a>
+                                    <a href="{% url 'flash-edit' flash.id %}" class="text-white/40 hover:text-white transition">Edit</a>
                                 </div>
                             </div>
                         </div>
@@ -116,9 +116,13 @@
                 <section class="glass-panel p-8 bg-ember/5 border-ember/20">
                     <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-ember mb-6">Quick Actions</h3>
                     <div class="grid gap-3">
+                        {% if user.role == "artist" %}
                         <a href="{% url 'flash-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/5 text-xs text-iron/80">New Flash Design</a>
+                        {% endif %}
                         <a href="{% url 'gratitude-new' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/5 text-xs text-iron/80">Post Gratitude</a>
+                        {% if user.role == "artist" %}
                         <a href="{% url 'memory-shelf-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/5 text-xs text-iron/80">Add to Memory Shelf</a>
+                        {% endif %}
                     </div>
                 </section>
             </div>

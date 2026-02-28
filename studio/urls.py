@@ -24,6 +24,8 @@ urlpatterns = [
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     path("artist/login/", views.ArtistLoginView.as_view(), name="artist-login"),
     path("signup/", views.SignupView.as_view(), name="signup"),
+    path("bookings/<int:pk>/status/<str:status>/", views.update_booking_status, name="update-booking-status"),
+    path("flash/<int:pk>/edit/", views.FlashDesignUpdateView.as_view(), name="flash-edit"),
 ]
 
 

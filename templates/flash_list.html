@@ -1,25 +1,62 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="flex items-center justify-between mb-4">
-    <h1 class="text-2xl font-semibold">Flash Marketplace</h1>
-    {% if user.is_authenticated and user.role == "artist" %}
-        <a class="bg-amber-600 text-white px-3 py-2 rounded hover:bg-amber-700" href="{% url 'flash-create' %}">Add flash</a>
-    {% endif %}
-</div>
-<div class="grid md:grid-cols-3 gap-4">
-    {% for flash in flash_designs %}
-        <div class="bg-white rounded shadow-sm p-4 border {% if flash.is_sold %}border-slate-300 opacity-80{% else %}border-amber-100{% endif %}">
-            <h3 class="font-semibold">{{ flash.title }}</h3>
-            <p class="text-xs text-slate-500 mb-1">by {{ flash.artist.user.get_full_name|default:flash.artist.user.username }}</p>
-            <p class="text-sm text-slate-700">{{ flash.description|truncatewords:20 }}</p>
-            {% if flash.style %}<p class="text-xs text-slate-500 mt-1">{{ flash.style.name }}</p>{% endif %}
-            <p class="mt-2 font-semibold {% if flash.is_sold %}text-slate-500{% else %}text-amber-700{% endif %}">
-                {% if flash.price %}${{ flash.price }}{% else %}Contact for price{% endif %} {% if flash.is_sold %}(Sold){% endif %}
-            </p>
+<div class="max-w-6xl mx-auto py-12 px-4">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div>
+            <h1 class="text-6xl auth-title mb-4">Marketplace</h1>
+            <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Exclusive original flash designs</p>
         </div>
-    {% empty %}
-        <p>No flash designs yet.</p>
-    {% endfor %}
+        {% if user.is_authenticated and user.role == "artist" %}
+            <a href="{% url 'flash-create' %}" class="btn-ember text-xs py-3 px-8 tracking-widest uppercase inline-block text-center">Export Design +</a>
+        {% endif %}
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for flash in flash_designs %}
+            <div class="glass-panel overflow-hidden border-white/5 hover:border-white/10 transition-all duration-500 group">
+                <div class="aspect-square bg-white/5 relative overflow-hidden flex items-center justify-center">
+                    <i data-lucide="image" class="w-12 h-12 text-white/5 group-hover:scale-110 transition-transform duration-700"></i>
+                    {% if flash.image %}
+                        <img src="{{ flash.image.url }}" alt="{{ flash.title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000">
+                    {% endif %}
+                    {% if flash.is_sold %}
+                        <div class="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
+                            <span class="text-xs font-bold uppercase tracking-[0.4em] text-white/40 border border-white/10 px-6 py-2">Reserved</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="p-8">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-medium text-white group-hover:text-ember transition-colors">{{ flash.title }}</h3>
+                            <p class="text-xs text-iron/40 mt-1 uppercase tracking-widest font-bold">BY {{ flash.artist.user.username }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-brand text-ember">
+                                {% if flash.price %}${{ flash.price|floatformat:0 }}{% else %}Waitlist{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <p class="text-sm text-iron/50 leading-relaxed mb-6 line-clamp-2">{{ flash.description }}</p>
+                    
+                    <div class="pt-6 border-t border-white/5 flex items-center justify-between">
+                        <span class="text-[9px] uppercase tracking-widest font-bold text-iron/30">
+                            {% if flash.style %}{{ flash.style.name }}{% else %}Original Style{% endif %}
+                        </span>
+                        {% if not flash.is_sold %}
+                            <a href="{% url 'booking-create' %}?service=flash&design={{ flash.id }}" class="text-[10px] uppercase font-black tracking-widest text-white hover:text-ember transition-colors">Claim Design →</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="sm:col-span-2 lg:col-span-3 glass-panel p-24 text-center border-dashed border-white/10">
+                <p class="text-iron/20 text-sm tracking-widest uppercase font-medium">Marketplace is being restocked...</p>
+            </div>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}
 

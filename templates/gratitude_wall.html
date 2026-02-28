@@ -1,21 +1,43 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="flex items-center justify-between mb-4">
-    <h1 class="text-2xl font-semibold">Gratitude Wall</h1>
-    {% if user.is_authenticated %}
-        <a class="bg-amber-600 text-white px-3 py-2 rounded hover:bg-amber-700" href="{% url 'gratitude-new' %}">Share gift</a>
-    {% endif %}
-</div>
-<div class="grid md:grid-cols-3 gap-4">
-    {% for gift in gifts %}
-        <div class="bg-white rounded shadow-sm p-4">
-            <h3 class="font-semibold">{{ gift.title }}</h3>
-            <p class="text-xs text-slate-500 mb-1">from {{ gift.client.get_full_name|default:gift.client.username }}</p>
-            <p class="text-sm text-slate-700">{{ gift.message|truncatewords:25 }}</p>
+<div class="max-w-6xl mx-auto py-12 px-4">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div>
+            <h1 class="text-6xl auth-title mb-4">Gratitude</h1>
+            <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Kind words from our family</p>
         </div>
-    {% empty %}
-        <p>No gifts yet.</p>
-    {% endfor %}
+        {% if user.is_authenticated %}
+            <a href="{% url 'gratitude-new' %}" class="btn-ember text-xs py-3 px-8 tracking-widest uppercase inline-block text-center">Share Your Story +</a>
+        {% endif %}
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for gift in gifts %}
+            <div class="glass-panel p-8 bg-white/[0.02] border-white/5 hover:border-white/10 transition-all duration-300 flex flex-col h-full">
+                <div class="flex-grow">
+                    <i data-lucide="quote" class="w-8 h-8 text-white/5 mb-6"></i>
+                    <h3 class="text-xl font-medium text-white mb-2">{{ gift.title }}</h3>
+                    <p class="text-sm text-iron/60 leading-relaxed italic">"{{ gift.message }}"</p>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-white/5 flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-ember/10 flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5 text-ember/40"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-widest text-white/80">
+                            {{ gift.client.get_full_name|default:gift.client.username }}
+                        </p>
+                        <p class="text-[10px] text-iron/30 uppercase tracking-widest">{{ gift.created_at|date:"M Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="md:col-span-2 lg:col-span-3 glass-panel p-24 text-center border-dashed border-white/10">
+                <p class="text-iron/20 text-sm tracking-widest uppercase font-medium">Be the first to share your gratitude...</p>
+            </div>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}
 

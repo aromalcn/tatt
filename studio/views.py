@@ -4,7 +4,7 @@ from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -12,6 +12,7 @@ from django.views.generic import (
     FormView,
     ListView,
     TemplateView,
+    UpdateView,
 )
 
 from .forms import (
@@ -209,15 +210,14 @@ class AnnouncementListView(ListView):
     context_object_name = "announcements"
 
 
-class DashboardView(RoleRequiredMixin, LoginRequiredMixin, TemplateView):
-    required_role = User.Role.ARTIST
+class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = "dashboard.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         user = self.request.user
         ctx["bookings"] = Booking.objects.filter(client=user)
-        if user.is_authenticated and user.role == User.Role.ARTIST:
+        if user.is_authenticated and user.role == User.Role.ARTIST and hasattr(user, 'artist_profile'):
             ctx["artist_bookings"] = Booking.objects.filter(artist=user.artist_profile)
             ctx["flash_designs"] = FlashDesign.objects.filter(artist=user.artist_profile)
         return ctx
@@ -249,3 +249,32 @@ class ArtistLoginView(LoginView):
         return self.success_url
 
 
+@login_required
+def update_booking_status(request, pk, status):
+    booking = get_object_or_404(Booking, pk=pk)
+    # Only the artist of the booking or an admin can update status
+    if request.user.role == User.Role.ARTIST and booking.artist.user == request.user or request.user.is_superuser:
+        if status in [Booking.Status.APPROVED, Booking.Status.REJECTED]:
+            booking.status = status
+            booking.save()
+            messages.success(request, f"Booking {status} successfully.")
+    else:
+        messages.error(request, "You do not have permission to perform this action.")
+    
+    return redirect("dashboard")
+
+
+class FlashDesignUpdateView(LoginRequiredMixin, RoleRequiredMixin, UpdateView):
+    required_role = User.Role.ARTIST
+    model = FlashDesign
+    form_class = FlashDesignForm
+    template_name = "flash_form.html"
+    success_url = reverse_lazy("dashboard")
+
+    def get_queryset(self):
+        # Only allow artists to edit their own flash designs
+        return super().get_queryset().filter(artist__user=self.request.user)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Flash design updated successfully.")
+        return super().form_valid(form)
