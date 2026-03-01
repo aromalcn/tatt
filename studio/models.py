@@ -119,6 +119,9 @@ class Booking(models.Model):
 
 
 class Announcement(models.Model):
+    author = models.ForeignKey(
+        ArtistProfile, on_delete=models.CASCADE, related_name="announcements", null=True, blank=True
+    )
     title = models.CharField(max_length=200)
     message = models.TextField()
     starts_at = models.DateTimeField(default=timezone.now)

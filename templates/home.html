@@ -11,23 +11,29 @@
             <h1 class="text-8xl md:text-9xl auth-title mb-6 leading-none">Oja Tattoo</h1>
             <p class="text-iron/40 tracking-[0.4em] uppercase text-xs font-bold">The intersection of art and identity</p>
             <div class="mt-12 flex justify-center gap-6">
-                <a href="{% url 'booking-create' %}" class="btn-ember px-10 py-4 text-xs tracking-widest uppercase">Book Session</a>
-                <a href="{% url 'gallery' %}" class="glass-panel px-10 py-4 text-xs tracking-widest uppercase hover:bg-white/5 transition border-white/10 text-white">View Gallery</a>
+                {% if not user.is_authenticated or user.role != 'artist' %}
+<a href="{% url 'booking-create' %}" class="btn-ember px-10 py-4 text-xs tracking-widest uppercase">Book Session</a>
+{% endif %}
+                <a href="{% url 'gallery' %}" class="glass-panel px-10 py-4 text-xs tracking-widest uppercase hover:bg-white/5 transition border-white/30 text-white">View Gallery</a>
             </div>
         </section>
 
         <!-- Main Categories -->
         <div class="grid md:grid-cols-2 gap-10 mb-24">
-            <a href="{% url 'booking-create' %}?type=tattoo" class="glass-panel p-16 group relative overflow-hidden text-center border-white/5 hover:border-white/10 transition-all duration-500">
+            {% if not user.is_authenticated or user.role != 'artist' %}
+<a href="{% url 'booking-create' %}?type=tattoo" class="glass-panel p-16 group relative overflow-hidden text-center border-white/20 hover:border-white/30 transition-all duration-500">
                 <div class="absolute inset-0 bg-white/[0.01] group-hover:bg-white/[0.03] transition-colors"></div>
                 <h2 class="text-5xl font-brand text-ember mb-4 group-hover:text-white transition-colors">Fine Line Art</h2>
                 <p class="text-iron/40 tracking-widest uppercase text-[10px] font-bold">Custom Illustrations • Flash • Cover-ups</p>
             </a>
-            <a href="{% url 'booking-create' %}?type=piercing" class="glass-panel p-16 group relative overflow-hidden text-center border-white/5 hover:border-white/10 transition-all duration-500">
+{% endif %}
+            {% if not user.is_authenticated or user.role != 'artist' %}
+<a href="{% url 'booking-create' %}?type=piercing" class="glass-panel p-16 group relative overflow-hidden text-center border-white/20 hover:border-white/30 transition-all duration-500">
                 <div class="absolute inset-0 bg-white/[0.01] group-hover:bg-white/[0.03] transition-colors"></div>
                 <h2 class="text-5xl font-brand text-ember mb-4 group-hover:text-white transition-colors">Precision Piercing</h2>
                 <p class="text-iron/40 tracking-widest uppercase text-[10px] font-bold">Jewelry Styling • Ear • Body Piercings</p>
             </a>
+{% endif %}
         </div>
 
         <div class="grid lg:grid-cols-3 gap-12 mb-24">
@@ -42,10 +48,10 @@
                     {% if announcements %}
                         <div class="grid gap-6">
                             {% for a in announcements|slice:":2" %}
-                                <div class="glass-panel p-8 bg-white/[0.02] border-white/5">
+                                <div class="glass-panel p-8 bg-white/[0.02] border-white/20">
                                     <div class="flex justify-between items-start mb-4">
                                         <h3 class="text-2xl font-brand text-white">{{ a.title }}</h3>
-                                        <span class="text-[9px] uppercase tracking-widest text-iron/30 font-bold border border-white/5 px-2 py-1">{{ a.starts_at|date:"M d" }}</span>
+                                        <span class="text-[9px] uppercase tracking-widest text-iron/30 font-bold border border-white/20 px-2 py-1">{{ a.starts_at|date:"M d" }}</span>
                                     </div>
                                     <p class="text-sm text-iron/50 leading-relaxed">{{ a.message|truncatewords:30 }}</p>
                                 </div>
@@ -64,7 +70,7 @@
                     </div>
                     <div class="grid md:grid-cols-2 gap-8">
                         {% for artist in artists|slice:":2" %}
-                            <a href="{% url 'artist-detail' artist.pk %}" class="glass-panel p-8 group border-white/5 hover:border-white/10 transition-all bg-white/[0.01]">
+                            <a href="{% url 'artist-detail' artist.pk %}" class="glass-panel p-8 group border-white/20 hover:border-white/30 transition-all bg-white/[0.01]">
                                 <h3 class="text-2xl font-medium text-white mb-2 group-hover:text-ember transition-colors">{{ artist.user.get_full_name|default:artist.user.username }}</h3>
                                 <p class="text-[9px] text-iron/30 uppercase tracking-widest font-black mb-6">{{ artist.experience_years }} Years Crafting</p>
                                 <p class="text-sm text-iron/50 line-clamp-2 leading-relaxed">{{ artist.bio }}</p>
@@ -84,7 +90,7 @@
                     </div>
                     <div class="space-y-6">
                         {% for flash in flash_designs|slice:":2" %}
-                            <div class="glass-panel p-6 bg-white/[0.02] border-white/5">
+                            <div class="glass-panel p-6 bg-white/[0.02] border-white/20">
                                 <h3 class="text-lg font-medium text-white">{{ flash.title }}</h3>
                                 <p class="text-[9px] text-iron/20 uppercase tracking-widest font-bold mt-1">BY {{ flash.artist.user.username }}</p>
                                 <div class="mt-4 flex justify-between items-center text-xs">
@@ -105,7 +111,7 @@
                         {% for service in services|slice:":3" %}
                             <div class="flex items-center justify-between gap-4 group">
                                 <span class="text-sm text-iron/50 group-hover:text-white transition-colors">{{ service.name }}</span>
-                                <div class="flex-grow border-b border-white/5 mb-1 group-hover:border-ember/20 transition-colors"></div>
+                                <div class="flex-grow border-b border-white/20 mb-1 group-hover:border-ember/20 transition-colors"></div>
                                 <span class="text-sm font-brand text-ember">${{ service.price|floatformat:0 }}</span>
                             </div>
                         {% endfor %}

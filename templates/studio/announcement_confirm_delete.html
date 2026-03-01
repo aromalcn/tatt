@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 auth-gradient relative overflow-hidden">
+    <div class="max-w-md w-full glass-panel p-10 relative z-10 text-center">
+        <h1 class="text-4xl page-title mb-4">Confirm Deletion</h1>
+        <p class="text-iron/70 mb-8">Are you sure you want to delete the bulletin "<strong>{{ object.title }}</strong>"? This action cannot be undone.</p>
+        
+        <form method="post" class="flex gap-4">
+            {% csrf_token %}
+            <a href="{% url 'announcements' %}" class="flex-1 py-3 text-xs tracking-widest uppercase border border-white/30 rounded-lg hover:bg-white/5 transition-colors">Cancel</a>
+            <button type="submit" class="flex-1 py-3 text-xs tracking-widest uppercase bg-red-500/80 hover:bg-red-500 text-white rounded-lg transition-colors">Yes, Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

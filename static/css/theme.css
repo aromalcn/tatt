@@ -13,7 +13,9 @@
 html,
 body {
   height: 100%;
+  font-family: 'Inter', sans-serif;
 }
+
 
 .bg-night {
   background-color: var(--night);
@@ -132,7 +134,7 @@ body::after {
     rgba(255, 255, 255, 0.02),
     rgba(255, 255, 255, 0.05)
   );
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.35);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   border-radius: 14px;
 }
@@ -153,6 +155,11 @@ body::after {
   font-family: "AngelWish", serif;
   letter-spacing: 0.05em;
   text-transform: none; /* Usually these fonts look better in their natural casing */
+}
+
+.font-display {
+  font-family: "DM Serif Display", serif;
+  letter-spacing: 0.02em;
 }
 
 .btn-ember {
@@ -177,7 +184,7 @@ body::after {
   background: rgba(15, 15, 20, 0.65);
   backdrop-filter: blur(12px) saturate(180%);
   -webkit-backdrop-filter: blur(12px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.125);
+  border: 2px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
   border-radius: 20px;
 }
@@ -185,7 +192,7 @@ body::after {
 /* Premium Input Styling */
 .input-premium {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 12px;
   color: #ffffff;
   padding: 0.6rem 1rem;
@@ -196,8 +203,8 @@ body::after {
 .input-premium:focus {
   outline: none;
   background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
 }
 
 /* Animated Background Gradient for auth pages */
@@ -242,6 +249,15 @@ body::after {
   filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
 }
 
+.page-title {
+  font-family: "DM Serif Display", serif;
+  background: linear-gradient(180deg, #fff 0%, #aaa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+}
+
 .section-title {
   color: #ffffff;
   text-transform: uppercase;
@@ -252,7 +268,7 @@ body::after {
 .hero {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
   background: linear-gradient(120deg, rgba(8, 9, 12, 0.7), rgba(8, 9, 12, 0.9));
 }
@@ -287,7 +303,7 @@ body::after {
 .auth-input-wrapper select,
 .auth-input-wrapper textarea {
   background: rgba(255, 255, 255, 0.03) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
   border-radius: 12px !important;
   color: #ffffff !important;
   padding: 0.75rem 1.25rem !important;
@@ -301,8 +317,8 @@ body::after {
 .auth-input-wrapper textarea:focus {
   outline: none !important;
   background: rgba(255, 255, 255, 0.07) !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3) !important;
 }
 
 /* Prevent browser autofill from changing the background color */
@@ -327,4 +343,22 @@ input:-webkit-autofill:active {
 .auth-input-wrapper select option {
   background: #1a1a1a;
   color: white;
+}
+
+/* Make datetime-local calendar/clock picker icons visible on dark backgrounds.
+   color-scheme: dark tells the browser to render the native picker icon in white. */
+.auth-input-wrapper input[type="datetime-local"] {
+  color-scheme: dark;
+  padding-right: 0.75rem !important;
+}
+
+/* Dim the icon slightly at rest, full brightness on hover */
+.auth-input-wrapper input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.auth-input-wrapper input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }

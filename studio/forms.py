@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Booking, FlashDesign, GratitudeGift, MemoryShelfItem, User
+from .models import Announcement, Artwork, Booking, FlashDesign, GratitudeGift, MemoryShelfItem, User
 
 
 class BookingForm(forms.ModelForm):
@@ -32,6 +32,28 @@ class GratitudeGiftForm(forms.ModelForm):
     class Meta:
         model = GratitudeGift
         fields = ["title", "message", "image"]
+
+
+class ArtworkForm(forms.ModelForm):
+    class Meta:
+        model = Artwork
+        fields = ["title", "description", "style", "image"]
+
+
+class AnnouncementForm(forms.ModelForm):
+    starts_at = forms.DateTimeField(
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        help_text="When the announcement becomes visible.",
+    )
+    ends_at = forms.DateTimeField(
+        required=False,
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        help_text="Leave blank for no expiry.",
+    )
+
+    class Meta:
+        model = Announcement
+        fields = ["title", "message", "starts_at", "ends_at"]
 
 
 class SignupForm(UserCreationForm):

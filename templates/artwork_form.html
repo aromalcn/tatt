@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 auth-gradient relative overflow-hidden">
+    <!-- Animated background blobs -->
+    <div class="auth-blob" style="top: -5%; right: 10%; background: rgba(255, 255, 255, 0.04);"></div>
+    <div class="auth-blob" style="bottom: 5%; left: 10%; animation-delay: -4s; background: rgba(255, 255, 255, 0.02);"></div>
+
+    <div class="max-w-2xl w-full glass-panel p-10 relative z-10">
+        <div class="text-center mb-10">
+            {% if form.instance.pk %}
+                <h1 class="text-5xl page-title mb-2">Edit Artwork</h1>
+                <p class="text-iron/60 text-sm">Update your gallery entry</p>
+            {% else %}
+                <h1 class="text-5xl page-title mb-2">Add to Gallery</h1>
+                <p class="text-iron/60 text-sm">Share your work with the world</p>
+            {% endif %}
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="grid gap-6">
+                <!-- Title -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Title</label>
+                    <div class="relative auth-input-wrapper">
+                        {{ form.title }}
+                    </div>
+                    {% if form.title.errors %}
+                        <p class="text-red-400 text-xs px-1">{{ form.title.errors|join:", " }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Description</label>
+                    <div class="relative auth-input-wrapper">
+                        {{ form.description }}
+                    </div>
+                    <p class="text-[9px] text-iron/30 px-1 uppercase tracking-widest">Describe the piece, inspiration, technique…</p>
+                    {% if form.description.errors %}
+                        <p class="text-red-400 text-xs px-1">{{ form.description.errors|join:", " }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Style and Image -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Style</label>
+                        <div class="relative auth-input-wrapper">
+                            {{ form.style }}
+                        </div>
+                        {% if form.style.errors %}
+                            <p class="text-red-400 text-xs px-1">{{ form.style.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Image</label>
+                        {% if form.instance.pk and form.instance.image %}
+                            <div class="mb-3 rounded-lg overflow-hidden border border-white/30 aspect-[4/3]">
+                                <img src="{{ form.instance.image.url }}" alt="Current image" class="w-full h-full object-cover opacity-70">
+                            </div>
+                            <p class="text-[9px] text-iron/30 px-1 uppercase tracking-widest mb-1">Upload a new image to replace</p>
+                        {% endif %}
+                        <div class="relative auth-input-wrapper">
+                            {{ form.image }}
+                        </div>
+                        <p class="text-[9px] text-iron/30 px-1 uppercase tracking-widest">High quality JPG or PNG</p>
+                        {% if form.image.errors %}
+                            <p class="text-red-400 text-xs px-1">{{ form.image.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-6">
+                {% if form.instance.pk %}
+                    <a href="{% url 'artwork-delete' form.instance.pk %}" class="btn-ember w-1/3 py-4 text-base tracking-widest uppercase hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 text-center !bg-red-500/80 hover:!bg-red-500 !text-white !bg-none" title="Delete">
+                        Delete
+                    </a>
+                    <button class="btn-ember w-2/3 py-4 text-base tracking-widest uppercase hover:scale-[1.02] active:scale-[0.98] transition-all duration-200" type="submit">
+                        Save Changes
+                    </button>
+                {% else %}
+                    <button class="btn-ember w-full py-4 text-base tracking-widest uppercase hover:scale-[1.02] active:scale-[0.98] transition-all duration-200" type="submit">
+                        Upload to Gallery
+                    </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

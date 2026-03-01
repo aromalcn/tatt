@@ -5,16 +5,23 @@
     <div class="auth-blob" style="top: -10%; left: 10%; background: rgba(255, 255, 255, 0.03);"></div>
     <div class="auth-blob" style="bottom: 15%; right: 10%; animation-delay: -5s; background: rgba(255, 255, 255, 0.02);"></div>
 
-    <div class="mb-12 relative z-10">
-        <h1 class="text-6xl auth-title mb-4">Bulletins</h1>
-        <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Studio news and updates</p>
+    <div class="mb-12 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+            <h1 class="text-6xl page-title mb-4">Bulletins</h1>
+            <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Studio news and updates</p>
+        </div>
+        {% if user.is_authenticated and user.role == "artist" or user.is_superuser %}
+        <a href="{% url 'announcement-create' %}" class="btn-ember text-xs py-2.5 px-7 tracking-widest uppercase self-start md:self-auto">
+            + Post Bulletin
+        </a>
+        {% endif %}
     </div>
 
     <div class="grid gap-6 relative z-10">
         {% for a in announcements %}
-            <article class="glass-panel p-10 border-white/5 hover:border-white/10 transition-all group bg-white/[0.01]">
+            <article class="glass-panel p-10 border-white/20 hover:border-white/30 transition-all group bg-white/[0.01]">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
-                    <h3 class="text-3xl font-brand text-white group-hover:text-ember transition-colors">{{ a.title }}</h3>
+                    <h3 class="text-3xl font-display text-white group-hover:text-ember transition-colors">{{ a.title }}</h3>
                     <div class="flex items-center gap-2 text-[10px] uppercase font-bold tracking-[0.2em] text-iron/30">
                         <i data-lucide="clock" class="w-3 h-3"></i>
                         <span>{{ a.starts_at|date:"M d, Y" }}</span>
@@ -24,13 +31,26 @@
                 <p class="text-sm text-iron/60 leading-relaxed mb-8">{{ a.message|linebreaksbr }}</p>
                 
                 {% if a.ends_at %}
-                    <div class="pt-6 border-t border-white/5">
+                    <div class="pt-6 border-t border-white/20 flex items-center justify-between">
                         <p class="text-[9px] uppercase tracking-widest font-black text-red-400/40">Valid until {{ a.ends_at|date:"M d, Y" }}</p>
+                        {% if user.is_authenticated and a.author and a.author.user == user or user.is_superuser or user.role == 'admin' %}
+                            <div class="flex gap-3">
+                                <a href="{% url 'announcement-edit' a.id %}" class="text-[10px] uppercase font-bold tracking-widest text-white/30 hover:text-white transition">Edit</a>
+                                <a href="{% url 'announcement-delete' a.id %}" class="text-[10px] uppercase font-bold tracking-widest text-red-500/50 hover:text-red-400 text-white transition">Delete</a>
+                            </div>
+                        {% endif %}
                     </div>
+                {% else %}
+                    {% if user.is_authenticated and a.author and a.author.user == user or user.is_superuser or user.role == 'admin' %}
+                    <div class="pt-6 border-t border-white/20 flex justify-end gap-3">
+                        <a href="{% url 'announcement-edit' a.id %}" class="text-[10px] uppercase font-bold tracking-widest text-white/30 hover:text-white transition">Edit</a>
+                        <a href="{% url 'announcement-delete' a.id %}" class="text-[10px] uppercase font-bold tracking-widest text-red-500/50 hover:text-red-400 text-white transition">Delete</a>
+                    </div>
+                    {% endif %}
                 {% endif %}
             </article>
         {% empty %}
-            <div class="glass-panel p-24 text-center border-dashed border-white/10">
+            <div class="glass-panel p-24 text-center border-dashed border-white/30">
                 <p class="text-iron/20 text-sm tracking-widest uppercase font-medium">All quiet on the studio front...</p>
             </div>
         {% endfor %}

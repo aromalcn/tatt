@@ -7,7 +7,7 @@
 
     <div class="max-w-6xl mx-auto relative z-10">
         <div class="mb-12">
-            <h1 class="text-6xl auth-title mb-4">Dashboard</h1>
+            <h1 class="text-6xl page-title mb-4">Dashboard</h1>
             <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Welcome back, {{ user.username }}</p>
         </div>
 
@@ -20,12 +20,14 @@
                             <i data-lucide="calendar" class="w-5 h-5 text-iron/40"></i>
                             My Bookings
                         </h2>
-                        <a href="{% url 'booking-create' %}" class="text-xs font-bold uppercase tracking-widest text-ember hover:text-white transition-colors">Book New Session +</a>
+                        {% if not user.is_authenticated or user.role != 'artist' %}
+<a href="{% url 'booking-create' %}" class="text-xs font-bold uppercase tracking-widest text-ember hover:text-white transition-colors">Book New Session +</a>
+{% endif %}
                     </div>
                     
                     <div class="grid gap-4">
                         {% for booking in bookings %}
-                        <div class="glass-panel p-6 border-white/5 hover:border-white/10 transition-all group">
+                        <div class="glass-panel p-6 border-white/20 hover:border-white/30 transition-all group">
                             <div class="flex flex-wrap justify-between items-start gap-4">
                                 <div>
                                     <p class="text-lg font-medium text-white group-hover:text-ember transition-colors">
@@ -47,9 +49,11 @@
                             </div>
                         </div>
                         {% empty %}
-                        <div class="glass-panel p-12 text-center border-dashed border-white/10">
+                        <div class="glass-panel p-12 text-center border-dashed border-white/30">
                             <p class="text-iron/30 text-sm">No active bookings found.</p>
-                            <a href="{% url 'booking-create' %}" class="mt-4 inline-block btn-ember text-xs py-2 px-6">Start Booking</a>
+                            {% if not user.is_authenticated or user.role != 'artist' %}
+<a href="{% url 'booking-create' %}" class="mt-4 inline-block btn-ember text-xs py-2 px-6">Start Booking</a>
+{% endif %}
                         </div>
                         {% endfor %}
                     </div>
@@ -64,7 +68,7 @@
                     </h2>
                     <div class="grid gap-4">
                         {% for booking in artist_bookings %}
-                        <div class="glass-panel p-6 bg-white/[0.02] border-white/10">
+                        <div class="glass-panel p-6 bg-white/[0.02] border-white/30">
                             <div class="flex justify-between items-center">
                                 <div>
                                     <p class="text-lg font-medium text-white">{{ booking.service.name }}</p>
@@ -99,7 +103,7 @@
                             <div class="p-4">
                                 <p class="font-medium text-white group-hover:text-ember transition-colors">{{ flash.title }}</p>
                                 <p class="text-xs text-iron/40 mt-1 line-clamp-2 leading-relaxed">{{ flash.description }}</p>
-                                <div class="mt-4 pt-4 border-t border-white/5 flex justify-between items-center text-[10px] uppercase font-bold tracking-widest">
+                                <div class="mt-4 pt-4 border-t border-white/20 flex justify-between items-center text-[10px] uppercase font-bold tracking-widest">
                                     <span class="{% if flash.is_sold %}text-red-400/60{% else %}text-green-400{% endif %}">
                                         {% if flash.is_sold %}Sold Out{% else %}Available{% endif %}
                                     </span>
@@ -112,16 +116,53 @@
                 </section>
                 {% endif %}
 
+                <!-- Gallery Section -->
+                {% if artist_artworks %}
+                <section>
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-white/90 flex items-center gap-2">
+                            <i data-lucide="gallery-horizontal" class="w-5 h-5 text-iron/40"></i>
+                            My Gallery
+                        </h2>
+                        <a href="{% url 'gallery' %}" class="text-xs font-bold uppercase tracking-widest text-ember hover:text-white transition-colors">View All</a>
+                    </div>
+                    <div class="space-y-4">
+                        {% for art in artist_artworks|slice:":4" %}
+                        <div class="glass-panel rounded-xl overflow-hidden group flex gap-4 items-center p-3">
+                            {% if art.image %}
+                            <div class="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-white/5">
+                                <img src="{{ art.image.url }}" alt="{{ art.title }}" class="w-full h-full object-cover">
+                            </div>
+                            {% else %}
+                            <div class="w-14 h-14 rounded-lg bg-white/5 flex-shrink-0 flex items-center justify-center">
+                                <i data-lucide="image" class="w-5 h-5 text-white/10"></i>
+                            </div>
+                            {% endif %}
+                            <div class="flex-1 min-w-0">
+                                <p class="font-medium text-white text-sm group-hover:text-ember transition-colors truncate">{{ art.title }}</p>
+                                {% if art.style %}
+                                <p class="text-[9px] text-iron/30 uppercase tracking-widest mt-0.5">{{ art.style.name }}</p>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'artwork-edit' art.id %}" class="text-[10px] uppercase font-bold tracking-widest text-white/30 hover:text-white transition flex-shrink-0">Edit</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
                 <!-- Stats / Quick Actions -->
                 <section class="glass-panel p-8 bg-ember/5 border-ember/20">
                     <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-ember mb-6">Quick Actions</h3>
                     <div class="grid gap-3">
                         {% if user.role == "artist" %}
-                        <a href="{% url 'flash-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/5 text-xs text-iron/80">New Flash Design</a>
+                        <a href="{% url 'flash-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">New Flash Design</a>
                         {% endif %}
-                        <a href="{% url 'gratitude-new' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/5 text-xs text-iron/80">Post Gratitude</a>
+                        <a href="{% url 'gratitude-new' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Post Gratitude</a>
                         {% if user.role == "artist" %}
-                        <a href="{% url 'memory-shelf-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/5 text-xs text-iron/80">Add to Memory Shelf</a>
+                        <a href="{% url 'memory-shelf-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Add to Memory Shelf</a>
+                        <a href="{% url 'artwork-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Add to Gallery</a>
+                        <a href="{% url 'announcement-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Post Bulletin</a>
                         {% endif %}
                     </div>
                 </section>

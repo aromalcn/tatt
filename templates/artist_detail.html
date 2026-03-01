@@ -4,15 +4,15 @@
     <div class="grid lg:grid-cols-3 gap-10">
         <!-- Artist Profile Sidebar -->
         <div class="lg:col-span-1">
-            <div class="glass-panel p-8 sticky top-24 border-white/10 bg-white/[0.02]">
+            <div class="glass-panel p-8 sticky top-24 border-white/30 bg-white/[0.02]">
                 <div class="mb-8 overflow-hidden rounded-2xl aspect-square bg-white/5 flex items-center justify-center">
                     <i data-lucide="user" class="w-24 h-24 text-white/10"></i>
                 </div>
                 
-                <h1 class="text-4xl auth-title mb-4">{{ artist.user.get_full_name|default:artist.user.username }}</h1>
+                <h1 class="text-4xl page-title mb-4">{{ artist.user.get_full_name|default:artist.user.username }}</h1>
                 <p class="text-sm text-iron/60 leading-relaxed mb-6">{{ artist.bio }}</p>
                 
-                <div class="space-y-4 pt-6 border-t border-white/5">
+                <div class="space-y-4 pt-6 border-t border-white/20">
                     <div class="flex justify-between items-center text-xs">
                         <span class="text-iron/40 uppercase tracking-widest font-bold">Experience</span>
                         <span class="text-white">{{ artist.experience_years }} Years</span>
@@ -27,7 +27,7 @@
                         <p class="text-[10px] uppercase tracking-widest font-bold text-iron/30 mb-2">Primary Styles</p>
                         <div class="flex flex-wrap gap-2">
                             {% for st in artist.styles.all %}
-                                <span class="px-2 py-1 rounded bg-white/5 text-[10px] text-iron/60 border border-white/5">{{ st.name }}</span>
+                                <span class="px-2 py-1 rounded bg-white/5 text-[10px] text-iron/60 border border-white/20">{{ st.name }}</span>
                             {% empty %}
                                 <span class="text-[10px] text-iron/30">Versatile Artist</span>
                             {% endfor %}
@@ -44,13 +44,13 @@
         <!-- Portfolio Main Content -->
         <div class="lg:col-span-2">
             <div class="flex items-center justify-between mb-8">
-                <h2 class="text-3xl font-brand text-white">The Portfolio</h2>
+                <h2 class="text-3xl font-display text-white">The Portfolio</h2>
                 <div class="h-px bg-white/10 flex-grow ml-8"></div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-6">
                 {% for art in artist.artworks.all %}
-                    <div class="glass-panel group overflow-hidden border-white/5 hover:border-white/20 transition-all duration-500">
+                    <div class="glass-panel group overflow-hidden border-white/20 hover:border-white/20 transition-all duration-500">
                         <div class="aspect-[4/5] bg-white/5 flex items-center justify-center relative overflow-hidden">
                             <i data-lucide="image" class="w-12 h-12 text-white/5 group-hover:scale-110 transition-transform duration-700"></i>
                             {% if art.image %}
@@ -61,14 +61,14 @@
                             <h3 class="text-lg font-medium text-white group-hover:text-ember transition-colors">{{ art.title }}</h3>
                             <p class="text-xs text-iron/40 mt-2 line-clamp-2 leading-relaxed">{{ art.description }}</p>
                             {% if art.style %}
-                                <div class="mt-4 pt-4 border-t border-white/5">
+                                <div class="mt-4 pt-4 border-t border-white/20">
                                     <span class="text-[9px] uppercase tracking-[0.2em] font-bold text-iron/30">{{ art.style.name }}</span>
                                 </div>
                             {% endif %}
                         </div>
                     </div>
                 {% empty %}
-                    <div class="md:col-span-2 glass-panel p-20 text-center border-dashed border-white/10 bg-white/[0.01]">
+                    <div class="md:col-span-2 glass-panel p-20 text-center border-dashed border-white/30 bg-white/[0.01]">
                         <p class="text-iron/20 text-sm tracking-widest uppercase font-medium">Gallery in construction...</p>
                     </div>
                 {% endfor %}

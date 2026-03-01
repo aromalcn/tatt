@@ -13,9 +13,12 @@ from django.views.generic import (
     ListView,
     TemplateView,
     UpdateView,
+    DeleteView,
 )
 
 from .forms import (
+    AnnouncementForm,
+    ArtworkForm,
     BookingForm,
     FlashDesignForm,
     GratitudeGiftForm,
@@ -108,8 +111,18 @@ class ServiceListView(ListView):
     template_name = "services.html"
     context_object_name = "services"
 
+class RoleRequiredMixin(UserPassesTestMixin):
+    required_role: str
 
-class BookingCreateView(LoginRequiredMixin, CreateView):
+    def test_func(self):
+        user: User = self.request.user
+        return user.is_authenticated and (
+            user.role in {self.required_role, User.Role.ADMIN} or user.is_superuser
+        )
+
+
+class BookingCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
+    required_role = User.Role.CLIENT
     model = Booking
     form_class = BookingForm
     template_name = "booking_form.html"
@@ -139,17 +152,6 @@ class FlashDesignListView(ListView):
             FlashDesign.objects.select_related("artist", "artist__user", "style")
             .order_by("is_sold", "-created_at")
         )
-
-
-class RoleRequiredMixin(UserPassesTestMixin):
-    required_role: str
-
-    def test_func(self):
-        user: User = self.request.user
-        return user.is_authenticated and (
-            user.role in {self.required_role, User.Role.ADMIN} or user.is_superuser
-        )
-
 
 class FlashDesignCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
     required_role = User.Role.ARTIST
@@ -210,6 +212,53 @@ class AnnouncementListView(ListView):
     context_object_name = "announcements"
 
 
+class AnnouncementCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
+    required_role = User.Role.ARTIST
+    model = Announcement
+    form_class = AnnouncementForm
+    template_name = "announcement_form.html"
+    success_url = reverse_lazy("announcements")
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user.artist_profile
+        messages.success(self.request, "Announcement posted successfully.")
+        return super().form_valid(form)
+
+
+class AnnouncementUpdateView(LoginRequiredMixin, RoleRequiredMixin, UpdateView):
+    required_role = User.Role.ARTIST
+    model = Announcement
+    form_class = AnnouncementForm
+    template_name = "announcement_form.html"
+    success_url = reverse_lazy("announcements")
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if self.request.user.is_superuser or self.request.user.role == User.Role.ADMIN:
+            return qs
+        return qs.filter(author__user=self.request.user)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Announcement updated successfully.")
+        return super().form_valid(form)
+
+
+class AnnouncementDeleteView(LoginRequiredMixin, RoleRequiredMixin, DeleteView):
+    required_role = User.Role.ARTIST
+    model = Announcement
+    success_url = reverse_lazy("announcements")
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if self.request.user.is_superuser or self.request.user.role == User.Role.ADMIN:
+            return qs
+        return qs.filter(author__user=self.request.user)
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, "Announcement deleted successfully.")
+        return super().delete(request, *args, **kwargs)
+
+
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = "dashboard.html"
 
@@ -220,6 +269,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         if user.is_authenticated and user.role == User.Role.ARTIST and hasattr(user, 'artist_profile'):
             ctx["artist_bookings"] = Booking.objects.filter(artist=user.artist_profile)
             ctx["flash_designs"] = FlashDesign.objects.filter(artist=user.artist_profile)
+            ctx["artist_artworks"] = Artwork.objects.filter(artist=user.artist_profile)
         return ctx
 
 
@@ -278,3 +328,52 @@ class FlashDesignUpdateView(LoginRequiredMixin, RoleRequiredMixin, UpdateView):
     def form_valid(self, form):
         messages.success(self.request, "Flash design updated successfully.")
         return super().form_valid(form)
+
+
+class ArtworkCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
+    required_role = User.Role.ARTIST
+    model = Artwork
+    form_class = ArtworkForm
+    template_name = "artwork_form.html"
+    success_url = reverse_lazy("gallery")
+
+    def form_valid(self, form):
+        form.instance.artist = self.request.user.artist_profile
+        messages.success(self.request, "Artwork added to the gallery.")
+        return super().form_valid(form)
+
+
+class ArtworkUpdateView(LoginRequiredMixin, RoleRequiredMixin, UpdateView):
+    required_role = User.Role.ARTIST
+    model = Artwork
+    form_class = ArtworkForm
+    template_name = "artwork_form.html"
+    success_url = reverse_lazy("gallery")
+
+    def get_queryset(self):
+        # Only allow artists to edit their own artworks, but allow admins to edit all
+        qs = super().get_queryset()
+        if self.request.user.is_superuser or self.request.user.role == User.Role.ADMIN:
+            return qs
+        return qs.filter(artist__user=self.request.user)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Artwork updated successfully.")
+        return super().form_valid(form)
+
+
+class ArtworkDeleteView(LoginRequiredMixin, RoleRequiredMixin, DeleteView):
+    required_role = User.Role.ARTIST
+    model = Artwork
+    success_url = reverse_lazy("gallery")
+
+    def get_queryset(self):
+        # Only allow artists to delete their own artworks, but allow admins to delete all
+        qs = super().get_queryset()
+        if self.request.user.is_superuser or self.request.user.role == User.Role.ADMIN:
+            return qs
+        return qs.filter(artist__user=self.request.user)
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, "Artwork deleted successfully.")
+        return super().delete(request, *args, **kwargs)

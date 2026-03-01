@@ -6,13 +6,13 @@
     <div class="auth-blob" style="bottom: 15%; left: 5%; animation-delay: -3s; background: rgba(255, 255, 255, 0.02);"></div>
 
     <div class="mb-16 relative z-10">
-        <h1 class="text-6xl auth-title mb-4">The Masters</h1>
+        <h1 class="text-6xl page-title mb-4">The Masters</h1>
         <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Curating the world's finest ink specialists</p>
     </div>
 
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10 relative z-10">
         {% for artist in artists %}
-            <a href="{% url 'artist-detail' artist.pk %}" class="glass-panel group overflow-hidden border-white/5 hover:border-white/20 transition-all duration-500 bg-white/[0.01]">
+            <a href="{% url 'artist-detail' artist.pk %}" class="glass-panel group overflow-hidden border-white/20 hover:border-white/20 transition-all duration-500 bg-white/[0.01]">
                 <div class="aspect-[16/10] bg-white/5 flex items-center justify-center relative overflow-hidden">
                     <i data-lucide="user" class="w-16 h-16 text-white/5 group-hover:scale-110 transition-transform duration-700"></i>
                     {% if artist.user.userprofile.avatar %}
@@ -20,19 +20,19 @@
                     {% endif %}
                 </div>
                 <div class="p-8">
-                    <h3 class="text-3xl font-brand text-white mb-2 group-hover:text-ember transition-colors">{{ artist.user.get_full_name|default:artist.user.username }}</h3>
+                    <h3 class="text-3xl font-display text-white mb-2 group-hover:text-ember transition-colors">{{ artist.user.get_full_name|default:artist.user.username }}</h3>
                     <p class="text-[10px] text-iron/30 uppercase tracking-[0.2em] font-bold mb-6 italic">{{ artist.experience_years }} Years of Experience</p>
                     <p class="text-sm text-iron/50 leading-relaxed line-clamp-2 mb-8">{{ artist.bio }}</p>
                     
-                    <div class="flex flex-wrap gap-2 pt-6 border-t border-white/5">
+                    <div class="flex flex-wrap gap-2 pt-6 border-t border-white/20">
                         {% for st in artist.styles.all|slice:":3" %}
-                            <span class="text-[9px] uppercase tracking-widest text-iron/40 px-2 py-1 rounded bg-white/5 border border-white/5">{{ st.name }}</span>
+                            <span class="text-[9px] uppercase tracking-widest text-iron/40 px-2 py-1 rounded bg-white/5 border border-white/20">{{ st.name }}</span>
                         {% endfor %}
                     </div>
                 </div>
             </a>
         {% empty %}
-            <div class="md:col-span-2 lg:col-span-3 glass-panel p-24 text-center border-dashed border-white/10">
+            <div class="md:col-span-2 lg:col-span-3 glass-panel p-24 text-center border-dashed border-white/30">
                 <p class="text-iron/20 text-sm tracking-widest uppercase font-medium">Seeking new masters...</p>
             </div>
         {% endfor %}
