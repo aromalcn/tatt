@@ -1,0 +1,123 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Management Console - Oja</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=6" />
+    <style>
+        .admin-sidebar {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: rgba(2, 2, 5, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 50;
+        }
+        .admin-main {
+            margin-left: 280px;
+            padding: 40px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .nav-item:hover, .nav-item.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.03);
+            border-right: 2px solid #fff;
+        }
+        .nav-item i {
+            width: 18px;
+            height: 18px;
+        }
+    </style>
+  </head>
+
+  <body class="bg-night text-iron min-h-screen">
+    <div class="bg-noise">
+        {% if user.is_authenticated and user.is_superuser %}
+        <aside class="admin-sidebar hidden lg:block">
+            <div class="p-8 mb-8">
+                <a href="{% url 'home' %}" class="font-brand text-2xl text-ember block mb-1">Oja</a>
+                <span class="text-[10px] text-white/20 uppercase tracking-[0.3em] font-bold">Admin Console</span>
+            </div>
+            
+            <nav class="space-y-1">
+                <a href="{% url 'custom_admin:dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="{% url 'custom_admin:artists' %}" class="nav-item {% if request.resolver_match.url_name == 'artists' %}active{% endif %}">
+                    <i data-lucide="users"></i> Artists
+                </a>
+                <a href="{% url 'custom_admin:users' %}" class="nav-item {% if request.resolver_match.url_name == 'users' %}active{% endif %}">
+                    <i data-lucide="user-circle"></i> Users
+                </a>
+                <a href="{% url 'custom_admin:bookings' %}" class="nav-item {% if request.resolver_match.url_name == 'bookings' %}active{% endif %}">
+                    <i data-lucide="calendar"></i> Bookings
+                </a>
+                <a href="{% url 'custom_admin:gallery' %}" class="nav-item {% if request.resolver_match.url_name == 'gallery' %}active{% endif %}">
+                    <i data-lucide="image"></i> Gallery
+                </a>
+                <a href="{% url 'custom_admin:announcements' %}" class="nav-item {% if request.resolver_match.url_name == 'announcements' %}active{% endif %}">
+                    <i data-lucide="megaphone"></i> Announcements
+                </a>
+                <a href="{% url 'custom_admin:services' %}" class="nav-item {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
+                    <i data-lucide="briefcase"></i> Services
+                </a>
+                <a href="{% url 'custom_admin:styles' %}" class="nav-item {% if 'style' in request.resolver_match.url_name %}active{% endif %}">
+                    <i data-lucide="palette"></i> Styles
+                </a>
+                <a href="{% url 'custom_admin:products' %}" class="nav-item {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+                    <i data-lucide="shopping-bag"></i> Marketplace
+                </a>
+                <a href="{% url 'custom_admin:orders' %}" class="nav-item {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                    <i data-lucide="package"></i> Orders
+                </a>
+                <div class="pt-8 px-6">
+                    <div class="h-px bg-white/5 w-full"></div>
+                </div>
+                <a href="{% url 'custom_admin:logout' %}" class="nav-item text-red-500/50 hover:text-red-400">
+                    <i data-lucide="log-out"></i> Logout
+                </a>
+            </nav>
+        </aside>
+        {% endif %}
+
+        <main class="{% if user.is_authenticated and user.is_superuser %}admin-main{% else %}max-w-xl mx-auto min-h-screen flex items-center justify-center{% endif %}">
+            {% if messages %}
+            <div class="mb-8 space-y-2">
+                {% for message in messages %}
+                <div class="glass-panel p-4 text-sm border-white/10 {% if message.tags == 'error' %}text-red-400{% else %}text-ember{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script>
+      lucide.createIcons();
+    </script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

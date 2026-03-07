@@ -27,24 +27,48 @@
             >Oja Tattoo & Piercing</a
           >
           <div class="flex flex-wrap gap-4 text-sm">
-            <a class="nav-link" href="{% url 'artist-list' %}">Artists</a>
-            <a class="nav-link" href="{% url 'style-list' %}">Styles</a>
-            <a class="nav-link" href="{% url 'gallery' %}">Gallery</a>
-            <a class="nav-link" href="{% url 'service-list' %}">Services</a>
-            <a class="nav-link" href="{% url 'flash-list' %}">Flash</a>
-            <a class="nav-link" href="{% url 'memory-shelf' %}">Memory Shelf</a>
-            <a class="nav-link" href="{% url 'gratitude-wall' %}">Gratitude</a>
-            <a class="nav-link" href="{% url 'announcements' %}">Announcements</a>
+            {% if user.is_authenticated and user.role == "artist" %}
+              <!-- Artist Navigation -->
+              <a class="nav-link font-bold text-white" href="{% url 'dashboard' %}">Dashboard</a>
+              <a class="nav-link" href="{% url 'artist-calendar' %}">Calendar</a>
+              {% if user.artist_profile %}
+                <a class="nav-link" href="{% url 'artist-detail' user.artist_profile.pk %}">My Portfolio</a>
+              {% endif %}
+              <a class="nav-link" href="{% url 'artwork-create' %}">Add Gallery</a>
+              <a class="nav-link" href="{% url 'flash-create' %}">New Flash</a>
+              <a class="nav-link" href="{% url 'announcements' %}">Bulletins</a>
+              <a class="nav-link" href="{% url 'memory-shelf' %}">Memory Shelf</a>
+              <a class="nav-link" href="{% url 'marketplace' %}">Shop</a>
+            {% else %}
+              <!-- Standard Navigation -->
+              <a class="nav-link" href="{% url 'artist-list' %}">Artists</a>
+              <a class="nav-link" href="{% url 'style-list' %}">Styles</a>
+              <a class="nav-link" href="{% url 'gallery' %}">Gallery</a>
+              <a class="nav-link" href="{% url 'marketplace' %}">Shop</a>
+              <a class="nav-link" href="{% url 'service-list' %}">Services</a>
+              <a class="nav-link" href="{% url 'flash-list' %}">Flash</a>
+              <a class="nav-link" href="{% url 'memory-shelf' %}">Memory Shelf</a>
+              <a class="nav-link" href="{% url 'gratitude-wall' %}">Gratitude</a>
+              <a class="nav-link" href="{% url 'announcements' %}">Announcements</a>
+              {% if user.is_authenticated %}
+                <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+              {% endif %}
+            {% endif %}
+
             {% if user.is_authenticated %}
-              <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+              {% if user.is_superuser %}
+                <a class="nav-link text-white font-bold" href="{% url 'custom_admin:dashboard' %}">Management</a>
+              {% endif %}
             {% else %}
               <a class="nav-link" href="{% url 'login' %}">Login</a>
               <a class="nav-link" href="{% url 'signup' %}">Signup</a>
             {% endif %}
           </div>
-          <div class="text-sm text-ember">
+          <div class="text-sm text-ember flex items-center">
             {% if user.is_authenticated %}
-            <span class="mr-2 opacity-60">Hi, {{ user.username }}</span>
+            {% if user.role == "artist" and user.artist_profile %}
+            <a href="{% url 'artist-detail' user.artist_profile.pk %}" class="nav-link inline-block mr-4 font-semibold hover:text-white transition-colors">My Profile</a>
+            {% endif %}
             <form method="post" action="{% url 'logout' %}" class="inline">
               {% csrf_token %}
               <button type="submit" class="nav-link bg-transparent border-none p-0 cursor-pointer font-semibold hover:text-white transition-colors">Logout</button>
@@ -53,14 +77,54 @@
           </div>
         </div>
       </nav>
-      <main class="max-w-6xl mx-auto px-4 py-8">
+
+      {% if user.is_authenticated and user.role == 'artist' and not user.artist_profile.is_verified %}
+      <!-- Unverified Artist Overlay -->
+      <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-night/60 backdrop-blur-sm">
+          <div class="glass-panel p-10 max-w-lg w-full text-center relative overflow-hidden border-ember/20 shadow-2xl shadow-ember/5 animate-in fade-in zoom-in duration-300">
+              <div class="auth-blob" style="top: -20%; right: -20%; background: rgba(235, 94, 40, 0.05);"></div>
+              
+              <div class="relative z-10">
+                  <div class="w-20 h-20 rounded-full bg-ember/10 flex items-center justify-center mx-auto mb-6">
+                      <i data-lucide="shield-alert" class="w-10 h-10 text-ember"></i>
+                  </div>
+                  
+                  <h2 class="text-3xl font-display text-white mb-4">Verification Pending</h2>
+                  <p class="text-iron/60 text-sm leading-relaxed mb-8">
+                      Welcome to the Oja family! Your artist profile is currently being reviewed by our administrators. 
+                      You'll have full access to gallery uploads and bookings once your account is verified.
+                  </p>
+                  
+                  <div class="space-y-4">
+                      <div class="p-4 bg-white/[0.02] border border-white/5 rounded-xl text-left">
+                          <p class="text-[10px] uppercase tracking-widest font-bold text-iron/30 mb-1">Status</p>
+                          <p class="text-sm text-ember font-medium flex items-center gap-2">
+                              <span class="w-1.5 h-1.5 rounded-full bg-ember animate-pulse"></span>
+                              Under Review
+                          </p>
+                      </div>
+                      
+                      <form method="post" action="{% url 'logout' %}">
+                          {% csrf_token %}
+                          <button type="submit" class="text-xs uppercase tracking-[.25em] font-bold text-iron/30 hover:text-white transition-colors duration-300 mt-4">
+                              Logout and Return Later
+                          </button>
+                      </form>
+                  </div>
+              </div>
+          </div>
+      </div>
+      {% endif %}
+
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24">
         {% if messages %}
-        <div class="mb-4 space-y-2">
+        <div class="mb-8 space-y-4">
           {% for message in messages %}
-          <div class="card p-3 text-sm">{{ message }}</div>
+          <div class="card p-4 text-sm bg-white/5 border-white/10">{{ message }}</div>
           {% endfor %}
         </div>
-        {% endif %} {% block content %}{% endblock %}
+        {% endif %} 
+        {% block content %}{% endblock %}
       </main>
     </div>
     <script>

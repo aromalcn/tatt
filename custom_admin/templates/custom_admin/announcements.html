@@ -1,0 +1,60 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-6xl">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-5xl page-title mb-2">Announcements Center</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">Broadcast management</p>
+        </div>
+        <a href="{% url 'custom_admin:announcement_add' %}" class="btn-primary flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Announcement
+        </a>
+    </div>
+
+    <div class="space-y-6">
+        {% for announcement in announcements %}
+        <div class="glass-panel p-8 border-white/5 relative overflow-hidden group">
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-display text-white">{{ announcement.title }}</h3>
+                    <div class="flex gap-4 items-center">
+                        <span class="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full {% if announcement.is_active %}bg-green-500/10 text-green-400{% else %}bg-iron/10 text-iron/40{% endif %}">
+                            {% if announcement.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                        <div class="flex gap-2">
+                            <a href="{% url 'custom_admin:announcement_edit' announcement.pk %}" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors" title="Edit">
+                                <i data-lucide="edit-2" class="w-4 h-4"></i>
+                            </a>
+                            <a href="{% url 'custom_admin:announcement_delete' announcement.pk %}" class="w-8 h-8 rounded-full bg-red-500/10 hover:bg-red-500 flex items-center justify-center text-red-500 hover:text-white transition-colors" title="Delete">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-iron/60 leading-relaxed mb-6">{{ announcement.message|truncatewords:40 }}</p>
+                <div class="flex items-center gap-6 pt-4 border-t border-white/5">
+                    <div class="flex flex-col">
+                        <span class="text-[9px] uppercase tracking-widest text-iron/30 font-bold mb-1">Author</span>
+                        <span class="text-xs text-iron/80">{{ announcement.author.user.username|default:"System" }}</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[9px] uppercase tracking-widest text-iron/30 font-bold mb-1">Starts At</span>
+                        <span class="text-xs text-iron/80">{{ announcement.starts_at|date:"M d, Y" }}</span>
+                    </div>
+                    {% if announcement.ends_at %}
+                    <div class="flex flex-col">
+                        <span class="text-[9px] uppercase tracking-widest text-iron/30 font-bold mb-1">Ends At</span>
+                        <span class="text-xs text-iron/80">{{ announcement.ends_at|date:"M d, Y" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="glass-panel p-24 text-center border-dashed border-white/10">
+            <p class="text-iron/20 text-sm tracking-widest uppercase">No announcements found</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

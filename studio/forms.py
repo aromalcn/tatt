@@ -1,8 +1,13 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Announcement, Artwork, Booking, FlashDesign, GratitudeGift, MemoryShelfItem, User
+from .models import Announcement, ArtistProfile, Artwork, Booking, FlashDesign, GratitudeGift, MemoryShelfItem, User
 
+
+class ArtistProfileForm(forms.ModelForm):
+    class Meta:
+        model = ArtistProfile
+        fields = ["profile_picture", "bio", "experience_years", "instagram_handle", "availability_notes", "styles"]
 
 class BookingForm(forms.ModelForm):
     scheduled_for = forms.DateTimeField(
@@ -12,7 +17,42 @@ class BookingForm(forms.ModelForm):
 
     class Meta:
         model = Booking
-        fields = ["artist", "service", "scheduled_for", "notes"]
+        fields = [
+            "preferred_artist", "service", "scheduled_for",
+            # Tattoo fields
+            "price_range", "placement", "tattoo_description", "reference_photos",
+            # Piercing fields
+            "piercing_tier", "piercing_type", "piercing_price_range",
+            # General
+            "advance_amount",
+            "notes",
+        ]
+        labels = {
+            "preferred_artist": "Preferred Artist",
+            "price_range": "Expected Price Range (Tattoo)",
+            "placement": "Tattoo Placement",
+            "tattoo_description": "Tattoo Description & Vision",
+            "reference_photos": "Reference Photos",
+            "piercing_tier": "Piercing Tier",
+            "piercing_type": "Piercing Type",
+            "piercing_price_range": "Expected Price Range (Piercing)",
+            "advance_amount": "Optional Advance Amount (₹)",
+        }
+        widgets = {
+            "price_range": forms.TextInput(attrs={"placeholder": "e.g. ₹2,000 - ₹8,000, or a maximum budget in ₹"}),
+            "placement": forms.TextInput(attrs={"placeholder": "e.g. Forearm, Back, Leg, etc."}),
+            "tattoo_description": forms.Textarea(attrs={"placeholder": "Describe your tattoo idea in detail. Mention style, theme, and specific elements to help the artist understand your vision.", "rows": 4}),
+            "piercing_tier": forms.HiddenInput(),
+            "piercing_type": forms.HiddenInput(),
+            "piercing_price_range": forms.TextInput(attrs={"placeholder": "e.g. ₹500 - ₹2,000"}),
+            "advance_amount": forms.NumberInput(attrs={"placeholder": "e.g. 500", "min": "0"}),
+            "notes": forms.Textarea(attrs={"placeholder": "Any other medical details or session preferences?", "rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["preferred_artist"].queryset = ArtistProfile.objects.select_related("user")
+        self.fields["preferred_artist"].required = False
 
 
 
@@ -57,15 +97,13 @@ class AnnouncementForm(forms.ModelForm):
 
 
 class SignupForm(UserCreationForm):
-    role = forms.ChoiceField(choices=User.Role.choices, initial=User.Role.CLIENT)
-
     class Meta:
         model = User
-        fields = ["username", "email", "role", "password1", "password2"]
+        fields = ["username", "email"]
 
     def save(self, commit: bool = True):
         user = super().save(commit=False)
-        user.role = self.cleaned_data["role"]
+        user.role = User.Role.CLIENT
         user.email = self.cleaned_data.get("email", "")
         if commit:
             user.save()

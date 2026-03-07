@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="max-w-6xl mx-auto py-12 px-4 relative overflow-hidden">
+<div class=" relative overflow-hidden">
     <!-- Animated background blobs -->
     <div class="auth-blob" style="top: -5%; left: 10%; background: rgba(255, 255, 255, 0.03);"></div>
     <div class="auth-blob" style="bottom: 10%; right: 5%; animation-delay: -4s; background: rgba(255, 255, 255, 0.02);"></div>
 
     <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 relative z-10">
         <div>
-            <h1 class="text-6xl page-title mb-4">Offerings</h1>
-            <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Precision craftsmanship for every vision</p>
+            <h1 class="page-title mb-4">Offerings</h1>
+            <p class="page-subtitle">Precision craftsmanship for every vision</p>
         </div>
         {% if not user.is_authenticated or user.role != 'artist' %}
 <a href="{% url 'booking-create' %}" class="btn-ember text-xs py-3 px-8 tracking-widest uppercase inline-block text-center whitespace-nowrap">Initialize Project +</a>

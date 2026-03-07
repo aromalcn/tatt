@@ -18,6 +18,7 @@ from django.views.generic import (
 
 from .forms import (
     AnnouncementForm,
+    ArtistProfileForm,
     ArtworkForm,
     BookingForm,
     FlashDesignForm,
@@ -36,6 +37,9 @@ from .models import (
     Service,
     TattooStyle,
     User,
+    ProductCategory,
+    Product,
+    Order,
 )
 
 
@@ -116,9 +120,17 @@ class RoleRequiredMixin(UserPassesTestMixin):
 
     def test_func(self):
         user: User = self.request.user
-        return user.is_authenticated and (
-            user.role in {self.required_role, User.Role.ADMIN} or user.is_superuser
-        )
+        if not user.is_authenticated:
+            return False
+            
+        if user.is_superuser or user.role == User.Role.ADMIN:
+            return True
+            
+        if user.role == self.required_role:
+            if user.role == User.Role.ARTIST:
+                return getattr(user, 'artist_profile', None) and user.artist_profile.is_verified
+            return True
+        return False
 
 
 class BookingCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
@@ -130,16 +142,44 @@ class BookingCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
 
     def get_form(self, *args, **kwargs):
         form = super().get_form(*args, **kwargs)
-        form.fields["artist"].queryset = ArtistProfile.objects.select_related("user")
         return form
 
     def form_valid(self, form):
         form.instance.client = self.request.user
-        form.instance.guest_name = ""
-        form.instance.guest_email = ""
-        form.instance.guest_phone = ""
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        advance_amount = self.object.advance_amount
+        if advance_amount and advance_amount > 0:
+            self.request.session['demo_pay_booking_id'] = self.object.id
+            self.request.session['demo_pay_amount'] = str(advance_amount)
+            return redirect('demo-payment')
+        
+        messages.success(self.request, "Your booking request has been submitted! An admin will review it and allot an artist shortly.")
+        return response
 
+class DemoPaymentView(LoginRequiredMixin, TemplateView):
+    template_name = "demo_payment.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['amount'] = self.request.session.get('demo_pay_amount', 0)
+        return ctx
+
+@login_required
+def demo_payment_process(request):
+    if request.method == "POST":
+        booking_id = request.session.get('demo_pay_booking_id')
+        if booking_id:
+            try:
+                booking = Booking.objects.get(id=booking_id)
+                booking.is_advance_paid = True
+                booking.save()
+                del request.session['demo_pay_booking_id']
+                del request.session['demo_pay_amount']
+                messages.success(request, "Advance payment successful! Your booking request has been submitted.")
+            except Booking.DoesNotExist:
+                messages.error(request, "Booking not found.")
+        return redirect('home')
+    return redirect('demo-payment')
 
 
 class FlashDesignListView(ListView):
@@ -195,7 +235,8 @@ class GratitudeWallListView(ListView):
         return GratitudeGift.objects.filter(approved=True).select_related("client")
 
 
-class GratitudeGiftCreateView(LoginRequiredMixin, CreateView):
+class GratitudeGiftCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
+    required_role = User.Role.ARTIST
     model = GratitudeGift
     form_class = GratitudeGiftForm
     template_name = "gratitude_form.html"
@@ -262,14 +303,60 @@ class AnnouncementDeleteView(LoginRequiredMixin, RoleRequiredMixin, DeleteView):
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = "dashboard.html"
 
+    def get(self, request, *args, **kwargs):
+        user = self.request.user
+        if user.is_authenticated and (user.is_superuser or user.role == User.Role.ADMIN):
+            return redirect('custom_admin:dashboard')
+        return super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         user = self.request.user
-        ctx["bookings"] = Booking.objects.filter(client=user)
+        ctx["bookings"] = Booking.objects.filter(client=user).order_by("-updated_at")
         if user.is_authenticated and user.role == User.Role.ARTIST and hasattr(user, 'artist_profile'):
-            ctx["artist_bookings"] = Booking.objects.filter(artist=user.artist_profile)
+            # Artist sees bookings assigned to them
+            ctx["artist_bookings"] = Booking.objects.filter(artist=user.artist_profile).order_by('status', '-scheduled_for')
             ctx["flash_designs"] = FlashDesign.objects.filter(artist=user.artist_profile)
             ctx["artist_artworks"] = Artwork.objects.filter(artist=user.artist_profile)
+        return ctx
+
+class ArtistCalendarView(LoginRequiredMixin, RoleRequiredMixin, TemplateView):
+    required_role = User.Role.ARTIST
+    template_name = "artist_calendar.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        user = self.request.user
+        artist = user.artist_profile
+        # Only show approved bookings on calendar
+        sessions = Booking.objects.filter(
+            artist=artist, 
+            status=Booking.Status.APPROVED
+        ).order_by('scheduled_for')
+        
+        ctx["booked_sessions"] = sessions
+        
+        # Prepare sessions for JSON
+        sessions_list = []
+        for s in sessions:
+            sessions_list.append({
+                'id': s.id,
+                'date': s.scheduled_for.strftime('%Y-%m-%d'),
+                'title': s.service.name,
+                'client': s.client.username,
+                'time': s.scheduled_for.strftime('%H:%M'),
+                'is_piercing': s.is_piercing,
+                'price_range': s.price_range,
+                'placement': s.placement,
+                'description': s.tattoo_description,
+                'reference_photos_url': s.reference_photos.url if getattr(s, 'reference_photos', None) else None,
+                'piercing_tier': s.piercing_tier,
+                'piercing_type': s.piercing_type,
+                'piercing_price_range': s.piercing_price_range,
+                'price': str(s.final_price) if s.final_price else "Not set",
+                'notes': s.notes or "No additional notes"
+            })
+        ctx["booked_sessions_json"] = sessions_list
         return ctx
 
 
@@ -296,22 +383,65 @@ class ArtistLoginView(LoginView):
         return super().form_valid(form)
 
     def get_success_url(self):
+        user = self.request.user
+        if user.is_authenticated and (user.is_superuser or user.role == User.Role.ADMIN):
+            return reverse_lazy("custom_admin:dashboard")
         return self.success_url
 
 
 @login_required
 def update_booking_status(request, pk, status):
     booking = get_object_or_404(Booking, pk=pk)
-    # Only the artist of the booking or an admin can update status
-    if request.user.role == User.Role.ARTIST and booking.artist.user == request.user or request.user.is_superuser:
-        if status in [Booking.Status.APPROVED, Booking.Status.REJECTED]:
-            booking.status = status
-            booking.save()
-            messages.success(request, f"Booking {status} successfully.")
-    else:
-        messages.error(request, "You do not have permission to perform this action.")
+    user = request.user
     
-    return redirect("dashboard")
+    # Check if user is the assigned artist OR a manager (Admin/Superuser)
+    is_assigned_artist = (user.role == 'artist' and hasattr(user, 'artist_profile') and booking.artist == user.artist_profile)
+    is_manager = user.is_superuser or user.role == 'admin'
+    
+    if is_assigned_artist or is_manager:
+        if status.lower() == 'approved':
+            booking.status = Booking.Status.APPROVED
+            booking.save()
+            messages.success(request, "Booking approved.")
+        elif status.lower() == 'rejected':
+            booking.status = Booking.Status.REJECTED
+            booking.save()
+            messages.success(request, "Booking rejected.")
+        else:
+            messages.error(request, f"Invalid status: {status}")
+    else:
+        messages.error(request, "You do not have permission to manage this booking.")
+    
+    referer = request.META.get('HTTP_REFERER')
+    if referer and 'management' in referer:
+        return redirect('custom_admin:bookings')
+    return redirect('dashboard')
+
+@login_required
+def artist_propose_price(request, pk):
+    booking = get_object_or_404(Booking, pk=pk)
+    if not hasattr(request.user, 'artist_profile') or booking.artist != request.user.artist_profile:
+        messages.error(request, "Status update denied.")
+        return redirect('dashboard')
+    
+    if request.method == 'POST':
+        price = request.POST.get('proposed_price')
+        if price:
+            try:
+                price_val = float(price)
+                if price_val < 0:
+                    messages.error(request, "Price cannot be negative.")
+                else:
+                    booking.proposed_price = price_val
+                    booking.status = Booking.Status.AWAITING_VERIFICATION
+                    booking.save()
+                    messages.success(request, f"Price of ${price_val:.2f} proposed for verification.")
+            except ValueError:
+                messages.error(request, "Please provide a valid numeric price.")
+        else:
+            messages.error(request, "Please provide a price.")
+            
+    return redirect('dashboard')
 
 
 class FlashDesignUpdateView(LoginRequiredMixin, RoleRequiredMixin, UpdateView):
@@ -377,3 +507,74 @@ class ArtworkDeleteView(LoginRequiredMixin, RoleRequiredMixin, DeleteView):
     def delete(self, request, *args, **kwargs):
         messages.success(self.request, "Artwork deleted successfully.")
         return super().delete(request, *args, **kwargs)
+
+
+class ArtistProfileUpdateView(LoginRequiredMixin, RoleRequiredMixin, UpdateView):
+    required_role = User.Role.ARTIST
+    model = ArtistProfile
+    form_class = ArtistProfileForm
+    template_name = "artist_profile_form.html"
+    
+    def get_object(self, queryset=None):
+        return self.request.user.artist_profile
+
+    def get_success_url(self):
+        return reverse_lazy("artist-detail", kwargs={"pk": self.object.pk})
+
+    def form_valid(self, form):
+        messages.success(self.request, "Profile updated successfully.")
+        return super().form_valid(form)
+
+class MarketplaceView(ListView):
+    model = Product
+    template_name = "marketplace/list.html"
+    context_object_name = "products"
+    
+    def get_queryset(self):
+        qs = Product.objects.filter(is_active=True).select_related('category')
+        category_id = self.request.GET.get('category')
+        if category_id:
+            qs = qs.filter(category_id=category_id)
+        return qs
+        
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['categories'] = ProductCategory.objects.all()
+        return ctx
+
+class ProductDetailView(DetailView):
+    model = Product
+    template_name = "marketplace/detail.html"
+    context_object_name = "product"
+
+@login_required
+def purchase_product(request, pk):
+    product = get_object_or_404(Product, pk=pk, is_active=True)
+    if request.method == "POST":
+        quantity = int(request.POST.get('quantity', 1))
+        
+        if request.user.role != User.Role.CLIENT:
+            messages.error(request, "Only clients can purchase products.")
+            return redirect('marketplace_detail', pk=pk)
+            
+        if product.stock_quantity < quantity:
+            messages.error(request, "Not enough stock available.")
+            return redirect('marketplace_detail', pk=pk)
+            
+        total_price = product.price * quantity
+        
+        # Deduct stock
+        product.stock_quantity -= quantity
+        product.save()
+        
+        Order.objects.create(
+            client=request.user,
+            product=product,
+            quantity=quantity,
+            total_price=total_price,
+            notes=request.POST.get('notes', '')
+        )
+        messages.success(request, f"Successfully placed an order for {quantity}x {product.name}!")
+        return redirect('marketplace')
+        
+    return redirect('marketplace_detail', pk=pk)

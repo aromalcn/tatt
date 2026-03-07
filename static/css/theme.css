@@ -251,6 +251,8 @@ body::after {
 
 .page-title {
   font-family: "DM Serif Display", serif;
+  font-size: 3.75rem; /* text-6xl equivalent */
+  line-height: 1.1;
   background: linear-gradient(180deg, #fff 0%, #aaa 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -258,10 +260,20 @@ body::after {
   filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
 }
 
+.page-subtitle {
+  color: rgba(255, 255, 255, 0.4); /* text-iron/40 */
+  letter-spacing: 0.25em; /* tracking-[0.25em] */
+  text-transform: uppercase;
+  font-size: 0.7rem; /* text-xs approximate */
+  font-weight: 800;
+  display: block;
+}
+
 .section-title {
   color: #ffffff;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.15em;
+  font-size: 1.1rem;
   font-weight: 700;
 }
 

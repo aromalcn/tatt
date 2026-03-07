@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="max-w-6xl mx-auto py-12 px-4">
+<div class="">
     <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
         <div>
-            <h1 class="text-6xl page-title mb-4">Gallery</h1>
-            <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Original works from our artists</p>
+            <h1 class="page-title mb-4">Gallery</h1>
+            <p class="page-subtitle">Original works from our artists</p>
         </div>
         {% if user.is_authenticated and user.role == "artist" or user.is_superuser %}
         <a href="{% url 'artwork-create' %}" class="btn-ember text-xs py-2.5 px-7 tracking-widest uppercase self-start md:self-auto">

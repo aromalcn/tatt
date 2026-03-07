@@ -1,8 +1,8 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 auth-gradient relative overflow-hidden">
+{% extends "artist_base.html" %}
+{% block artist_content %}
+<div class="relative overflow-hidden flex items-center justify-center py-12 px-4">
     <div class="max-w-md w-full glass-panel p-10 relative z-10 text-center">
-        <h1 class="text-4xl page-title mb-4">Confirm Deletion</h1>
+        <h1 class="page-title mb-4">Confirm Deletion</h1>
         <p class="text-iron/70 mb-8">Are you sure you want to delete "<strong>{{ object.title }}</strong>" from your gallery? This action cannot be undone.</p>
         
         <form method="post" class="flex gap-4">
@@ -12,4 +12,4 @@
         </form>
     </div>
 </div>
-{% endblock %}
+{% endblock artist_content %}

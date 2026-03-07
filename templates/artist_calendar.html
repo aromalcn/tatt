@@ -1,0 +1,418 @@
+{% extends "artist_base.html" %}
+
+{% block artist_content %}
+<div class="grid lg:grid-cols-4 gap-12">
+    <!-- Main Calendar Area -->
+    <div class="lg:col-span-3">
+        <div class="relative overflow-hidden">
+            <!-- Background decor -->
+            <div class="auth-blob" style="top: -10%; left: 5%; background: rgba(255, 255, 255, 0.03);"></div>
+            
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h1 class="page-title mb-2">My Schedule</h1>
+                        <p class="page-subtitle">Manage your studio availability</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel border-white/10 overflow-hidden">
+                    <div id="calendar-container">
+                        <!-- Navigation header will be rendered here -->
+                        <div id="calendar-header" class="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+                            <h2 id="current-month-display" class="text-xl font-display text-white"></h2>
+                            <div class="flex gap-2">
+                                <button id="prev-month" class="p-2 hover:bg-white/5 rounded-lg transition text-iron/40 hover:text-ember">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                </button>
+                                <button id="next-month" class="p-2 hover:bg-white/5 rounded-lg transition text-iron/40 hover:text-ember">
+                                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Day labels header -->
+                        <div class="grid grid-cols-7 bg-white/[0.03] border-b border-white/30 border-x border-t border-white/30">
+                            <div class="py-3 text-center text-[10px] font-bold tracking-[0.3em] uppercase text-iron/50 border-r border-white/20">SUN</div>
+                            <div class="py-3 text-center text-[10px] font-bold tracking-[0.3em] uppercase text-iron/50 border-r border-white/20">MON</div>
+                            <div class="py-3 text-center text-[10px] font-bold tracking-[0.3em] uppercase text-iron/50 border-r border-white/20">TUE</div>
+                            <div class="py-3 text-center text-[10px] font-bold tracking-[0.3em] uppercase text-iron/50 border-r border-white/20">WED</div>
+                            <div class="py-3 text-center text-[10px] font-bold tracking-[0.3em] uppercase text-iron/50 border-r border-white/20">THU</div>
+                            <div class="py-3 text-center text-[10px] font-bold tracking-[0.3em] uppercase text-iron/50 border-r border-white/20">FRI</div>
+                            <div class="py-3 text-center text-[10px] font-bold tracking-[0.3em] uppercase text-iron/50">SAT</div>
+                        </div>
+
+                        <div id="custom-calendar-grid" class="grid grid-cols-7 border-l border-t border-white/30 border-r border-b border-white/30"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Column -->
+    <div class="lg:col-span-1">
+        <div class="sticky top-24 space-y-6">
+            <div class="glass-panel p-6 border-white/10 bg-ember/[0.02]">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-1.5 h-1.5 rounded-full bg-ember"></div>
+                    <h3 class="text-[10px] uppercase font-bold tracking-[0.2em] text-iron/60">Upcoming View</h3>
+                </div>
+                
+                <div class="space-y-6">
+                    {% for session in booked_sessions|slice:":5" %}
+                        <div class="relative pl-6 group">
+                            <div class="absolute left-0 top-0 bottom-0 w-px bg-white/10 group-hover:bg-ember/50 transition-colors"></div>
+                            <div class="absolute left-[-2px] top-1.5 w-1 h-1 rounded-full bg-iron/20 group-hover:bg-ember transition-colors"></div>
+                            
+                            <p class="text-[10px] font-bold text-iron/40 uppercase tracking-tighter mb-1">{{ session.scheduled_for|date:"l, M d" }}</p>
+                            <p class="text-sm font-medium text-white group-hover:text-ember transition-colors">{{ session.service.name }}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <i data-lucide="clock" class="w-3 h-3 text-iron/30"></i>
+                                <p class="text-[10px] text-iron/60">{{ session.scheduled_for|date:"H:i" }} • {{ session.client.username }}</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-10 opacity-20">
+                            <i data-lucide="calendar-off" class="w-10 h-10 mx-auto mb-2"></i>
+                            <p class="text-[10px] italic">No pending sessions</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="glass-panel p-6 border-white/10">
+                 <h4 class="text-[9px] uppercase font-bold tracking-widest text-iron/30 mb-4">Legend</h4>
+                 <div class="space-y-3">
+                     <div class="flex items-center gap-3">
+                         <div class="w-2 h-2 rounded-full bg-ember shadow-[0_0_8px_rgba(235,94,40,0.5)]"></div>
+                         <span class="text-[10px] text-iron/60 uppercase tracking-widest">Today</span>
+                     </div>
+                     <div class="flex items-center gap-3">
+                         <div class="w-2 h-2 rounded bg-ember/20"></div>
+                         <span class="text-[10px] text-iron/60 uppercase tracking-widest">Booked Session</span>
+                     </div>
+                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Details Modal -->
+<div id="booking-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-night/80 backdrop-blur-md hidden transition-opacity duration-300 opacity-0">
+    <div class="glass-panel max-w-2xl w-full p-8 relative overflow-hidden transform transition-transform duration-300 scale-95">
+        <div class="auth-blob" style="top: -20%; right: -20%; background: rgba(235, 94, 40, 0.1);"></div>
+        
+        <div class="relative z-10">
+            <div class="flex items-center justify-between mb-8 pb-4 border-b border-white/10">
+                <div>
+                    <h2 id="modal-date" class="text-2xl font-display text-white mb-1"></h2>
+                    <p class="text-[10px] uppercase tracking-widest font-bold text-iron/40">Daily Schedule Summary</p>
+                </div>
+                <button id="close-modal" class="p-2 hover:bg-white/5 rounded-full transition text-iron/40 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div id="modal-content" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                <!-- Details will be injected here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ booked_sessions_json|json_script:"booked-sessions-data" }}
+
+<style>
+    .calendar-day {
+        min-height: 120px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-right: 1px solid rgba(255,255,255,0.2);
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        cursor: pointer;
+    }
+    .calendar-day:hover {
+        background: rgba(255,255,255,0.05);
+    }
+    .calendar-day.today {
+        background: rgba(235, 94, 40, 0.05);
+    }
+    .calendar-day.not-current-month {
+        opacity: 0.15;
+        background: rgba(0,0,0,0.1);
+        cursor: default;
+        pointer-events: none;
+    }
+    .session-item {
+        font-size: 9px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: rgba(235, 94, 40, 0.08);
+        border-left: 2px solid #db4e31;
+        color: #db4e31;
+        margin-top: 6px;
+        display: block;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    /* Modal Detail Styles */
+    .booking-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    .booking-card:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(235, 94, 40, 0.2);
+    }
+    .booking-card.active {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(235, 94, 40, 0.3);
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+    .booking-details-pane {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .booking-card.active .booking-details-pane {
+        max-height: 1000px; /* Large enough to fit content */
+    }
+    .toggle-icon {
+        transition: transform 0.3s ease;
+    }
+    .booking-card.active .toggle-icon {
+        transform: rotate(180deg);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.02);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(235, 94, 40, 0.2);
+        border-radius: 10px;
+    }
+
+    #booking-modal.active {
+        display: flex;
+        opacity: 1;
+    }
+    #booking-modal.active > div {
+        transform: scale(1);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const calendarGrid = document.getElementById('custom-calendar-grid');
+        const monthDisplay = document.getElementById('current-month-display');
+        const modal = document.getElementById('booking-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalDate = document.getElementById('modal-date');
+        const closeModal = document.getElementById('close-modal');
+        const bookedSessionsData = JSON.parse(document.getElementById('booked-sessions-data').textContent);
+        
+        let currentDate = new Date();
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            monthDisplay.innerText = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const prevLastDay = new Date(year, month, 0);
+            
+            let html = ``;
+            const startDay = firstDay.getDay(); 
+            
+            for(let i = startDay - 1; i >= 0; i--) {
+                const d = prevLastDay.getDate() - i;
+                html += `<div class="calendar-day not-current-month p-3">
+                    <span class="text-[10px] font-bold text-iron/20">${d}</span>
+                </div>`;
+            }
+            
+            const today = new Date();
+            const isThisMonth = today.getFullYear() === year && today.getMonth() === month;
+
+            for(let d=1; d <= lastDay.getDate(); d++) {
+                const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const isToday = isThisMonth && d === today.getDate();
+                const sessions = bookedSessionsData.filter(s => s.date === dateStr);
+                
+                html += `
+                    <div class="calendar-day p-3 ${isToday ? 'today' : ''}" data-date="${dateStr}">
+                        <div class="flex items-center justify-between mb-2">
+                             <span class="text-xs font-bold ${isToday ? 'text-ember' : 'text-iron/40'}">${d}</span>
+                             ${isToday ? '<div class="w-1.5 h-1.5 rounded-full bg-ember shadow-[0_0_8px_rgba(235,94,40,0.5)]"></div>' : ''}
+                        </div>
+                        <div class="mt-1 space-y-1">
+                            ${sessions.map(s => `
+                                <div class="session-item">
+                                    <p class="font-bold truncate">${s.time} ${s.title}</p>
+                                    <p class="opacity-60 truncate">${s.client}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const totalCellsSoFar = startDay + lastDay.getDate();
+            const remaining = (7 - (totalCellsSoFar % 7)) % 7;
+            for(let d=1; d <= remaining; d++) {
+                html += `<div class="calendar-day not-current-month p-3">
+                    <span class="text-[10px] font-bold text-iron/20">${d}</span>
+                </div>`;
+            }
+            
+            calendarGrid.innerHTML = html;
+            if(window.lucide) { lucide.createIcons(); }
+        }
+
+        calendarGrid.addEventListener('click', function(e) {
+            const dayCell = e.target.closest('.calendar-day[data-date]');
+            if (!dayCell) return;
+
+            const dateStr = dayCell.dataset.date;
+            const sessions = bookedSessionsData.filter(s => s.date === dateStr);
+            const dateObj = new Date(dateStr);
+            modalDate.innerText = dateObj.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            if (sessions.length === 0) {
+                modalContent.innerHTML = `
+                    <div class="py-12 text-center opacity-30">
+                        <i data-lucide="calendar-x" class="w-12 h-12 mx-auto mb-4"></i>
+                        <p class="italic font-display">No bookings scheduled for this day.</p>
+                    </div>
+                `;
+            } else {
+                modalContent.innerHTML = sessions.map(s => `
+                    <div class="booking-card group" data-booking-id="${s.id}">
+                        <!-- Compact Header -->
+                        <div class="p-4 flex items-center justify-between cursor-pointer select-none">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-white/[0.03] flex flex-col items-center justify-center border border-white/5">
+                                    <span class="text-[10px] font-bold text-ember">${s.time}</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white group-hover:text-ember transition-colors">${s.title}</h3>
+                                    <p class="text-xs text-iron/40 tracking-wide">${s.client}</p>
+                                </div>
+                            </div>
+                            <div class="toggle-icon text-iron/20">
+                                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Expanded Details -->
+                        <div class="booking-details-pane">
+                            <div class="px-4 pb-6 pt-2">
+                                <div class="grid md:grid-cols-2 gap-6 p-5 rounded-xl bg-black/20 border border-white/5">
+                                    <div>
+                                        <p class="text-[9px] uppercase font-bold tracking-[0.2em] text-iron/30 mb-2">Design Focus</p>
+                                        
+                                        ${s.is_piercing ? `
+                                            <div class="space-y-3">
+                                                <div>
+                                                    <p class="text-[10px] text-iron/50 mb-1">Tier</p>
+                                                    <p class="text-[13px] text-white font-medium capitalize">${s.piercing_tier || 'Not specified'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-[10px] text-iron/50 mb-1">Piercing Type</p>
+                                                    <p class="text-[13px] text-white font-medium">${s.piercing_type || 'Not specified'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-[10px] text-iron/50 mb-1">Expected Price Range</p>
+                                                    <p class="text-[13px] text-white font-medium">${s.piercing_price_range || 'Not specified'}</p>
+                                                </div>
+                                            </div>
+                                        ` : `
+                                            <div class="space-y-3">
+                                                <div>
+                                                    <p class="text-[10px] text-iron/50 mb-1">Description</p>
+                                                    <p class="text-[13px] text-iron/90 leading-relaxed">${s.description || 'No description provided.'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-[10px] text-iron/50 mb-1">Placement</p>
+                                                    <p class="text-[13px] text-white font-medium">${s.placement || 'Not specified'}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-[10px] text-iron/50 mb-1">Expected Price Range</p>
+                                                    <p class="text-[13px] text-white font-medium">${s.price_range || 'Not specified'}</p>
+                                                </div>
+                                                ${s.reference_photos_url ? `
+                                                <div>
+                                                    <p class="text-[10px] text-iron/50 mb-1">Reference Photo</p>
+                                                    <a href="${s.reference_photos_url}" target="_blank">
+                                                        <img src="${s.reference_photos_url}" class="mt-1 w-full max-h-40 object-cover rounded-lg border border-white/10 hover:border-ember/50 transition-colors">
+                                                    </a>
+                                                </div>
+                                                ` : ''}
+                                            </div>
+                                        `}
+                                    </div>
+                                    <div>
+                                        <p class="text-[9px] uppercase font-bold tracking-[0.2em] text-iron/30 mb-2">Summary</p>
+                                        <div class="space-y-4">
+                                            <div class="bg-ember/10 border border-ember/20 rounded-lg p-3">
+                                                <p class="text-[10px] text-ember/50 mb-0.5">Final Amount</p>
+                                                <p class="text-xl font-display text-ember">₹${s.price}</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-[10px] text-iron/50 mb-1">Client Notes</p>
+                                                <p class="text-[11px] text-iron/40 italic leading-relaxed">${s.notes}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            modal.classList.add('active');
+            if(window.lucide) lucide.createIcons();
+        });
+
+        // Toggle Expand/Collapse
+        modalContent.addEventListener('click', function(e) {
+            const card = e.target.closest('.booking-card');
+            const header = e.target.closest('.cursor-pointer');
+            if (card && header) {
+                const isActive = card.classList.contains('active');
+                // Optional: Close others
+                modalContent.querySelectorAll('.booking-card').forEach(c => c.classList.remove('active'));
+                if (!isActive) {
+                    card.classList.add('active');
+                }
+            }
+        });
+
+        const hideModal = () => modal.classList.remove('active');
+        closeModal.addEventListener('click', hideModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) hideModal(); });
+
+        document.getElementById('prev-month').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById('next-month').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+        
+        renderCalendar();
+    });
+</script>
+{% endblock artist_content %}

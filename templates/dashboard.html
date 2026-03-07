@@ -1,96 +1,138 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="min-h-[80vh] py-12 px-4 relative overflow-hidden">
+{% extends "artist_base.html" %}
+{% block artist_content %}
+<div class="relative overflow-hidden">
     <!-- Animated background blobs -->
     <div class="auth-blob" style="top: -10%; left: 5%; background: rgba(255, 255, 255, 0.03);"></div>
     <div class="auth-blob" style="bottom: 5%; right: 5%; animation-delay: -7s; background: rgba(255, 255, 255, 0.02);"></div>
 
-    <div class="max-w-6xl mx-auto relative z-10">
+    <div class="z-10">
         <div class="mb-12">
-            <h1 class="text-6xl page-title mb-4">Dashboard</h1>
-            <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Welcome back, {{ user.username }}</p>
+            <h1 class="page-title mb-4">Dashboard</h1>
+            <p class="page-subtitle">Welcome back, {{ user.username }}</p>
         </div>
 
-        <div class="grid lg:grid-cols-3 gap-8">
+        <div class="space-y-12">
             <!-- Bookings Section -->
-            <div class="lg:col-span-2 space-y-8">
-                <section>
-                    <div class="flex items-center justify-between mb-6">
-                        <h2 class="text-xl font-semibold text-white/90 flex items-center gap-2">
-                            <i data-lucide="calendar" class="w-5 h-5 text-iron/40"></i>
-                            My Bookings
-                        </h2>
-                        {% if not user.is_authenticated or user.role != 'artist' %}
-<a href="{% url 'booking-create' %}" class="text-xs font-bold uppercase tracking-widest text-ember hover:text-white transition-colors">Book New Session +</a>
-{% endif %}
+            <section>
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-white/90 flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-5 h-5 text-iron/40"></i>
+                        My Bookings
+                    </h2>
+                    {% if not user.is_authenticated or user.role != 'artist' %}
+                        <a href="{% url 'booking-create' %}" class="text-xs font-bold uppercase tracking-widest text-ember hover:text-white transition-colors">Book New Session +</a>
+                    {% endif %}
+                </div>
+                
+                <div class="grid gap-4">
+                    {% for booking in bookings %}
+                    <div class="glass-panel p-6 border-white/20 hover:border-white/30 transition-all group">
+                        <div class="flex flex-wrap justify-between items-start gap-4">
+                            <div>
+                                <p class="text-lg font-medium text-white group-hover:text-ember transition-colors">
+                                    {{ booking.service.name }}
+                                </p>
+                                <p class="text-sm text-iron/50 mt-1">
+                                    Artist: <span class="text-iron/80">{% if booking.artist %}{{ booking.artist.user.username }}{% else %}Awaiting Allotment{% endif %}</span>
+                                </p>
+                                {% if booking.final_price %}
+                                    <p class="text-sm text-green-400 font-bold mt-2">Price: ${{ booking.final_price }}</p>
+                                {% elif booking.proposed_price %}
+                                    <p class="text-sm text-blue-400 mt-2">Estimated Price: ${{ booking.proposed_price }} (Pending Verification)</p>
+                                {% endif %}
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider 
+                                    {% if booking.status == 'approved' %}bg-green-500/10 text-green-400
+                                    {% elif booking.status == 'pending_allotment' %}bg-ember/10 text-ember
+                                    {% elif booking.status == 'awaiting_price' %}bg-blue-500/10 text-blue-400
+                                    {% elif booking.status == 'awaiting_verification' %}bg-purple-500/10 text-purple-400
+                                    {% else %}bg-white/5 text-iron/30{% endif %}">
+                                    {{ booking.get_status_display }}
+                                </span>
+                                <p class="text-xs text-iron/40 mt-3 font-mono">{{ booking.scheduled_for|date:"D, M d, Y - H:i" }}</p>
+                            </div>
+                        </div>
                     </div>
-                    
-                    <div class="grid gap-4">
-                        {% for booking in bookings %}
-                        <div class="glass-panel p-6 border-white/20 hover:border-white/30 transition-all group">
-                            <div class="flex flex-wrap justify-between items-start gap-4">
-                                <div>
-                                    <p class="text-lg font-medium text-white group-hover:text-ember transition-colors">
-                                        {{ booking.service.name }}
-                                    </p>
-                                    <p class="text-sm text-iron/50 mt-1">
-                                        with <span class="text-iron/80">{{ booking.artist.user.get_full_name|default:booking.artist.user.username }}</span>
-                                    </p>
-                                </div>
-                                <div class="text-right">
-                                    <span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider 
+                    {% empty %}
+                    <div class="glass-panel p-12 text-center border-dashed border-white/30">
+                        <p class="text-iron/30 text-sm">No active bookings found.</p>
+                        {% if user.role == 'client' %}
+                        <a href="{% url 'booking-create' %}" class="mt-4 inline-block btn-ember text-xs py-2 px-6">Start Booking</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Artist Sessions Section -->
+            {% if artist_bookings %}
+            <section>
+                <h2 class="text-xl font-semibold text-white/90 mb-6 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-iron/40"></i>
+                    Assigned Sessions
+                </h2>
+                <div class="grid gap-4">
+                    {% for booking in artist_bookings %}
+                    <div class="glass-panel p-6 bg-white/[0.02] border-white/30">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <p class="text-lg font-medium text-white">{{ booking.service.name }}</p>
+                                    <span class="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full 
                                         {% if booking.status == 'approved' %}bg-green-500/10 text-green-400
-                                        {% elif booking.status == 'pending' %}bg-ember/10 text-ember
-                                        {% else %}bg-white/5 text-iron/30{% endif %}">
+                                        {% elif booking.status == 'awaiting_price' %}bg-blue-500/10 text-blue-400
+                                        {% elif booking.status == 'awaiting_verification' %}bg-purple-500/10 text-purple-400
+                                        {% else %}bg-white/5 text-iron/40{% endif %}">
                                         {{ booking.get_status_display }}
                                     </span>
-                                    <p class="text-xs text-iron/40 mt-3 font-mono">{{ booking.scheduled_for|date:"D, M d, Y - H:i" }}</p>
+                                </div>
+                                <p class="text-sm text-iron/50 mb-4">Client: <span class="text-iron/80">{{ booking.client.username }}</span></p>
+                                
+                                {% if booking.status == 'awaiting_price' %}
+                                    <form action="{% url 'propose-price' booking.id %}" method="POST" class="bg-black/20 p-4 rounded-lg border border-white/5 max-w-sm">
+                                        {% csrf_token %}
+                                        <p class="text-[10px] uppercase font-bold tracking-widest text-iron/40 mb-3">Submit Proposed Price</p>
+                                        <div class="flex gap-2">
+                                            <input type="number" name="proposed_price" step="0.01" min="0" placeholder="Amount (e.g. 250.00)" class="bg-black/40 border border-white/10 rounded px-3 py-2 text-xs text-white outline-none focus:border-ember/50 transition-all flex-1" required>
+                                            <button type="submit" class="btn-ember text-[10px] px-4 py-2 uppercase font-bold">Submit</button>
+                                        </div>
+                                        {% if booking.tattoo_description %}
+                                            <p class="text-[10px] text-iron/40 mt-3 italic line-clamp-2">"{{ booking.tattoo_description }}"</p>
+                                            <p class="text-[9px] text-iron/30 mt-1 uppercase tracking-widest">
+                                                Range: {{ booking.price_range }} | Placement: {{ booking.placement }}
+                                            </p>
+                                            {% if booking.reference_photos %}
+                                            <div class="mt-3">
+                                                <img src="{{ booking.reference_photos.url }}" class="w-16 h-16 object-cover rounded-lg border border-white/10 hover:border-ember/50 transition-colors">
+                                            </div>
+                                            {% endif %}
+                                        {% endif %}
+                                    </form>
+                                {% elif booking.status == 'awaiting_verification' %}
+                                    <p class="text-xs text-blue-400 italic">Price of ${{ booking.proposed_price }} submitted. Awaiting admin approval.</p>
+                                {% elif booking.status == 'approved' %}
+                                    <p class="text-xs text-green-400 font-bold tracking-widest uppercase">Confirmed • ${{ booking.final_price }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-iron/40 font-mono">{{ booking.scheduled_for|date:"M d, Y @ H:i" }}</p>
+                                <div class="mt-4 flex gap-4 justify-end">
+                                    {% if booking.status == 'approved' %}
+                                        <a href="{% url 'update-booking-status' booking.id 'rejected' %}" class="text-[10px] uppercase font-bold tracking-widest text-red-400/60 hover:text-red-400 transition">Cancel Session</a>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
-                        {% empty %}
-                        <div class="glass-panel p-12 text-center border-dashed border-white/30">
-                            <p class="text-iron/30 text-sm">No active bookings found.</p>
-                            {% if not user.is_authenticated or user.role != 'artist' %}
-<a href="{% url 'booking-create' %}" class="mt-4 inline-block btn-ember text-xs py-2 px-6">Start Booking</a>
-{% endif %}
-                        </div>
-                        {% endfor %}
                     </div>
-                </section>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
 
-                <!-- Artist Specific Section -->
-                {% if artist_bookings %}
-                <section>
-                    <h2 class="text-xl font-semibold text-white/90 mb-6 flex items-center gap-2">
-                        <i data-lucide="users" class="w-5 h-5 text-iron/40"></i>
-                        Client Requests
-                    </h2>
-                    <div class="grid gap-4">
-                        {% for booking in artist_bookings %}
-                        <div class="glass-panel p-6 bg-white/[0.02] border-white/30">
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <p class="text-lg font-medium text-white">{{ booking.service.name }}</p>
-                                    <p class="text-sm text-iron/50">Client: <span class="text-iron/80">{{ booking.client.get_full_name|default:booking.client.username }}</span></p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-xs text-iron/40 font-mono">{{ booking.scheduled_for|date:"M d, Y @ H:i" }}</p>
-                                    <div class="mt-2 flex gap-4 justify-end">
-                                        <a href="{% url 'update-booking-status' booking.id 'approved' %}" class="text-[10px] uppercase font-bold tracking-widest text-green-400 hover:text-white transition">Approve</a>
-                                        <a href="{% url 'update-booking-status' booking.id 'rejected' %}" class="text-[10px] uppercase font-bold tracking-widest text-red-400 hover:text-white transition">Decline</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </section>
-                {% endif %}
-            </div>
-
-            <!-- Sidebar / Flash Section -->
-            <div class="space-y-8">
+            <!-- Artist Portfolios etc Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Flash Designs -->
                 {% if flash_designs %}
                 <section>
                     <h2 class="text-xl font-semibold text-white/90 mb-6 flex items-center gap-2">
@@ -150,24 +192,8 @@
                     </div>
                 </section>
                 {% endif %}
-
-                <!-- Stats / Quick Actions -->
-                <section class="glass-panel p-8 bg-ember/5 border-ember/20">
-                    <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-ember mb-6">Quick Actions</h3>
-                    <div class="grid gap-3">
-                        {% if user.role == "artist" %}
-                        <a href="{% url 'flash-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">New Flash Design</a>
-                        {% endif %}
-                        <a href="{% url 'gratitude-new' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Post Gratitude</a>
-                        {% if user.role == "artist" %}
-                        <a href="{% url 'memory-shelf-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Add to Memory Shelf</a>
-                        <a href="{% url 'artwork-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Add to Gallery</a>
-                        <a href="{% url 'announcement-create' %}" class="block p-3 rounded-lg bg-white/5 hover:bg-white/10 transition border border-white/20 text-xs text-iron/80">Post Bulletin</a>
-                        {% endif %}
-                    </div>
-                </section>
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
+{% endblock artist_content %}

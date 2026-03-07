@@ -1,0 +1,44 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-6xl">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-5xl page-title mb-2">Service Catalog</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">Manage studio offerings</p>
+        </div>
+    </div>
+
+    <div class="glass-panel overflow-hidden border-white/5">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-white/5 border-b border-white/5">
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Service Name</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {% for service in services %}
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="px-6 py-4">
+                        <p class="text-xs font-bold text-white">{{ service.name }}</p>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full bg-green-500/10 text-green-400">
+                            Active
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2" class="px-6 py-12 text-center text-xs text-iron/30 italic">No services registered</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-8 p-6 glass-panel border-dashed border-white/10 text-center">
+        <p class="text-xs text-iron/40">To add or edit services, please use the <a href="/admin/studio/service/" class="text-ember hover:underline">Django Admin (Internal)</a> temporarily while we build the full custom editor.</p>
+    </div>
+</div>
+{% endblock %}

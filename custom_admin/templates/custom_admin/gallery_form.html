@@ -1,0 +1,90 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-12">
+        <a href="{% url 'custom_admin:gallery' %}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-iron/40 hover:text-white transition-colors mb-6">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Gallery
+        </a>
+        <h1 class="text-4xl page-title mb-2">{% if object %}Edit{% else %}Add{% endif %} Artwork</h1>
+        <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">{% if object %}Update existing{% else %}Upload new{% endif %} artwork to gallery</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="glass-panel p-8 space-y-6">
+        {% csrf_token %}
+        
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-widest text-iron/60 mb-2">Title *</label>
+            <input type="text" name="title" value="{{ form.title.value|default:'' }}" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:border-ember focus:bg-white/10 transition-all font-mono text-sm" placeholder="e.g. Midnight Dragon">
+            {% if form.title.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.title.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-widest text-iron/60 mb-2">Artist *</label>
+            <div class="relative">
+                <select name="artist" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-ember focus:bg-white/10 transition-all font-mono text-sm appearance-none">
+                    <option value="" disabled {% if not form.artist.value %}selected{% endif %}>Select Artist</option>
+                    {% for artist_id, artist_label in form.fields.artist.choices %}
+                        {% if artist_id %}
+                            <option value="{{ artist_id }}" {% if form.artist.value|stringformat:"s" == artist_id|stringformat:"s" %}selected{% endif %}>{{ artist_label }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-iron/40 pointer-events-none"></i>
+            </div>
+            {% if form.artist.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.artist.errors.0 }}</p>
+            {% endif %}
+        </div>
+        
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-widest text-iron/60 mb-2">Style</label>
+            <div class="relative">
+                <select name="style" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-ember focus:bg-white/10 transition-all font-mono text-sm appearance-none">
+                    <option value="" {% if not form.style.value %}selected{% endif %}>None (or select Style)</option>
+                    {% for style_id, style_label in form.fields.style.choices %}
+                        {% if style_id %}
+                            <option value="{{ style_id }}" {% if form.style.value|stringformat:"s" == style_id|stringformat:"s" %}selected{% endif %}>{{ style_label }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-iron/40 pointer-events-none"></i>
+            </div>
+            {% if form.style.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.style.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-widest text-iron/60 mb-2">Description</label>
+            <textarea name="description" rows="3" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:border-ember focus:bg-white/10 transition-all text-sm font-mono">{{ form.description.value|default:'' }}</textarea>
+            {% if form.description.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.description.errors.0 }}</p>
+            {% endif %}
+        </div>
+        
+        <div>
+            <label class="block text-xs font-bold uppercase tracking-widest text-iron/60 mb-2">Image {% if not object %}*{% endif %}</label>
+            {% if object and object.image %}
+                <div class="mb-3">
+                    <img src="{{ object.image.url }}" class="w-32 h-32 object-cover rounded-lg border border-white/5">
+                </div>
+            {% endif %}
+            <input type="file" name="image" {% if not object %}required{% endif %} accept="image/*" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-iron/60 focus:outline-none focus:border-ember transition-all font-mono text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:uppercase file:tracking-wider file:bg-white/10 file:text-white hover:file:bg-white/20">
+            {% if form.image.errors %}
+                <p class="text-red-400 text-xs mt-1">{{ form.image.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <div class="pt-6 border-t border-white/5 flex gap-4">
+            <button type="submit" class="btn-primary flex-1 py-4 justify-center">
+                {% if object %}Save Changes{% else %}Upload Artwork{% endif %}
+            </button>
+            <a href="{% url 'custom_admin:gallery' %}" class="btn-secondary flex-1 py-4 justify-center text-center">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+
+<style>
+    .booking-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .booking-card:hover { border-color: rgba(255,255,255,0.1) !important; }
+    .booking-card.open { border-color: rgba(235,94,40,0.25) !important; box-shadow: 0 0 40px rgba(235,94,40,0.05); }
+    .booking-card.open .toggle-icon { transform: rotate(180deg); }
+    .toggle-icon { transition: transform 0.35s cubic-bezier(0.4,0,0.2,1); }
+    .details-pane { max-height: 0; overflow: hidden; transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1); }
+    .booking-card.open .details-pane { max-height: 1400px; }
+    .stat-chip { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 14px 16px; }
+    .stat-chip:hover { border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); transition: all 0.2s; }
+    .glow-ember { box-shadow: 0 0 30px rgba(235,94,40,0.12); }
+    .glow-blue { box-shadow: 0 0 20px rgba(59,130,246,0.1); }
+    .glow-purple { box-shadow: 0 0 20px rgba(168,85,247,0.1); }
+    .avatar-ring { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+    .ref-photo { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .ref-photo:hover { transform: scale(1.02); box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
+    .allot-select { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: rgba(255,255,255,0.7); outline: none; transition: all 0.2s; }
+    .allot-select:focus { border-color: rgba(235,94,40,0.5); }
+    .allot-select option { background: #0a0a0f; }
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); }
+</style>
+
+<div class="max-w-5xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex items-end justify-between mb-10">
+        <div>
+            <p class="text-[10px] font-bold tracking-[0.35em] uppercase text-ember/60 mb-2">Admin Console</p>
+            <h1 class="text-4xl font-display text-white">Bookings</h1>
+            <p class="text-iron/30 text-xs mt-1 tracking-wide">{{ bookings|length }} session request{{ bookings|length|pluralize }} on record</p>
+        </div>
+        <div class="flex items-center gap-2 text-[10px] text-iron/30 uppercase tracking-widest">
+            <div class="w-1.5 h-1.5 rounded-full bg-ember animate-pulse"></div>
+            Live
+        </div>
+    </div>
+
+    <div class="space-y-3">
+        {% for booking in bookings %}
+
+
+
+        <div class="booking-card border border-white/[0.06] rounded-2xl overflow-hidden">
+
+            <!-- ── COMPACT ROW ── -->
+            <div class="booking-toggle flex items-center gap-5 px-6 py-5 cursor-pointer select-none"
+                 data-id="{{ booking.id }}">
+
+                <!-- Date block -->
+                <div class="text-center w-12 flex-shrink-0">
+                    <p class="text-[9px] font-bold text-ember/50 uppercase tracking-wider">{{ booking.scheduled_for|date:"M" }}</p>
+                    <p class="text-xl font-display text-white leading-tight">{{ booking.scheduled_for|date:"d" }}</p>
+                    <p class="text-[9px] text-iron/25 font-mono">{{ booking.scheduled_for|date:"H:i" }}</p>
+                </div>
+
+                <!-- Divider line -->
+                <div class="w-px h-10 bg-white/[0.07] flex-shrink-0"></div>
+
+                <!-- Client avatar + info -->
+                <div class="avatar-ring flex-shrink-0
+                    {% if not booking.is_piercing %}bg-ember/10 text-ember
+                    {% else %}bg-blue-500/10 text-blue-400{% endif%}">
+                    {{ booking.client.username|slice:":1"|upper }}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <p class="text-sm font-semibold text-white truncate">{{ booking.client.get_full_name|default:booking.client.username }}</p>
+                        <span class="text-[9px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider
+                            {% if not booking.is_piercing %}bg-ember/10 text-ember/70
+                            {% else %}bg-blue-500/10 text-blue-400/70{% endif %}">
+                            {% if booking.is_piercing %}Piercing{% else %}Tattoo{% endif %}
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-iron/40 truncate mt-0.5">{{ booking.service.name }}</p>
+                    {% if booking.preferred_artist %}
+                        <p class="text-[9px] text-ember/50 mt-0.5">Prefers: {{ booking.preferred_artist.user.username }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Artist pill -->
+                <div class="hidden sm:block flex-shrink-0">
+                    {% if booking.artist %}
+                        <span class="text-[10px] px-3 py-1.5 rounded-full bg-white/5 text-white/60 font-medium">
+                            → {{ booking.artist.user.username }}
+                        </span>
+                    {% else %}
+                        <span class="text-[9px] px-3 py-1 rounded-full bg-white/[0.03] text-iron/25 border border-white/5 border-dashed">No artist</span>
+                    {% endif %}
+                </div>
+
+                <!-- Status badge -->
+                <span class="flex-shrink-0 text-[9px] uppercase font-bold px-3 py-1.5 rounded-full
+                    {% if booking.status == 'approved' %}bg-green-500/10 text-green-400
+                    {% elif booking.status == 'pending_allotment' %}bg-ember/10 text-ember
+                    {% elif booking.status == 'awaiting_price' %}bg-blue-500/10 text-blue-400
+                    {% elif booking.status == 'awaiting_verification' %}bg-purple-500/10 text-purple-400
+                    {% elif booking.status == 'rejected' %}bg-red-500/10 text-red-500/70
+                    {% else %}bg-white/5 text-iron/30{% endif %}">
+                    {{ booking.get_status_display }}
+                </span>
+
+                <i data-lucide="chevron-down" class="toggle-icon w-4 h-4 text-iron/25 flex-shrink-0"></i>
+            </div>
+
+            <!-- ── EXPANDED DETAILS ── -->
+            <div class="details-pane">
+                <div class="divider mb-0"></div>
+                <div class="p-6 pt-5">
+                    <div class="grid lg:grid-cols-5 gap-6">
+
+                        <!-- LEFT COLUMN: Session Details (spans 3) -->
+                        <div class="lg:col-span-3 space-y-4">
+                            <p class="text-[9px] uppercase font-bold tracking-[0.25em] text-iron/25">Session Details</p>
+
+                            {% if not booking.is_piercing %}
+                            <!-- ── TATTOO ── -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="stat-chip">
+                                    <div class="flex items-center gap-1.5 mb-2">
+                                        <i data-lucide="indian-rupee" class="w-3 h-3 text-ember/50"></i>
+                                        <p class="text-[9px] text-iron/35 uppercase tracking-widest">Price Range</p>
+                                    </div>
+                                    <p class="text-sm font-semibold text-white">{{ booking.price_range|default:"Not specified" }}</p>
+                                </div>
+                                <div class="stat-chip">
+                                    <div class="flex items-center gap-1.5 mb-2">
+                                        <i data-lucide="map-pin" class="w-3 h-3 text-ember/50"></i>
+                                        <p class="text-[9px] text-iron/35 uppercase tracking-widest">Placement</p>
+                                    </div>
+                                    <p class="text-sm font-semibold text-white">{{ booking.placement|default:"Not specified" }}</p>
+                                </div>
+                            </div>
+
+                            {% if booking.tattoo_description %}
+                            <div class="stat-chip">
+                                <div class="flex items-center gap-1.5 mb-3">
+                                    <i data-lucide="file-text" class="w-3 h-3 text-ember/50"></i>
+                                    <p class="text-[9px] text-iron/35 uppercase tracking-widest">Design Vision</p>
+                                </div>
+                                <p class="text-xs text-iron/70 leading-relaxed">{{ booking.tattoo_description }}</p>
+                            </div>
+                            {% endif %}
+
+                            {% if booking.reference_photos %}
+                            <div class="stat-chip">
+                                <div class="flex items-center gap-1.5 mb-3">
+                                    <i data-lucide="image" class="w-3 h-3 text-ember/50"></i>
+                                    <p class="text-[9px] text-iron/35 uppercase tracking-widest">Reference Photo</p>
+                                </div>
+                                <a href="{{ booking.reference_photos.url }}" target="_blank">
+                                    <img src="{{ booking.reference_photos.url }}" class="ref-photo w-full max-h-52 object-cover rounded-xl border border-white/10 cursor-zoom-in">
+                                </a>
+                            </div>
+                            {% endif %}
+
+                            {% else %}
+                            <!-- ── PIERCING ── -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="stat-chip glow-blue">
+                                    <div class="flex items-center gap-1.5 mb-2">
+                                        <i data-lucide="layers" class="w-3 h-3 text-blue-400/50"></i>
+                                        <p class="text-[9px] text-iron/35 uppercase tracking-widest">Tier</p>
+                                    </div>
+                                    {% if booking.piercing_tier %}
+                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full
+                                            {% if booking.piercing_tier == 'advanced' %}bg-purple-500/15 text-purple-300{% else %}bg-blue-500/15 text-blue-300{% endif %}">
+                                            {{ booking.piercing_tier|capfirst }}
+                                        </span>
+                                    {% else %}
+                                        <p class="text-sm text-iron/30">Not selected</p>
+                                    {% endif %}
+                                </div>
+                                <div class="stat-chip">
+                                    <div class="flex items-center gap-1.5 mb-2">
+                                        <i data-lucide="circle-dot" class="w-3 h-3 text-blue-400/50"></i>
+                                        <p class="text-[9px] text-iron/35 uppercase tracking-widest">Piercing Type</p>
+                                    </div>
+                                    <p class="text-sm font-semibold text-white">{{ booking.piercing_type|default:"Not specified" }}</p>
+                                </div>
+                            </div>
+
+                            <div class="stat-chip">
+                                <div class="flex items-center gap-1.5 mb-2">
+                                    <i data-lucide="indian-rupee" class="w-3 h-3 text-blue-400/50"></i>
+                                    <p class="text-[9px] text-iron/35 uppercase tracking-widest">Expected Price Range</p>
+                                </div>
+                                <p class="text-base font-semibold text-blue-300">{{ booking.piercing_price_range|default:"Not specified" }}</p>
+                            </div>
+                            {% endif %}
+
+                            {% if booking.notes %}
+                            <div class="stat-chip border-dashed">
+                                <div class="flex items-center gap-1.5 mb-2">
+                                    <i data-lucide="message-square" class="w-3 h-3 text-iron/30"></i>
+                                    <p class="text-[9px] text-iron/35 uppercase tracking-widest">Client Notes</p>
+                                </div>
+                                <p class="text-xs text-iron/50 italic leading-relaxed">{{ booking.notes }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- RIGHT COLUMN: Actions (spans 2) -->
+                        <div class="lg:col-span-2 space-y-4">
+                            <p class="text-[9px] uppercase font-bold tracking-[0.25em] text-iron/25">Actions</p>
+
+                            {% if booking.status == 'pending_allotment' %}
+                            <!-- Allot Artist -->
+                            <div class="rounded-2xl border border-ember/20 bg-gradient-to-b from-ember/[0.06] to-transparent p-5 glow-ember">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-ember animate-pulse"></div>
+                                    <p class="text-[9px] uppercase font-bold tracking-[0.2em] text-ember/70">Awaiting Allotment</p>
+                                </div>
+                                <form action="{% url 'custom_admin:allot_artist' booking.id %}" method="POST" class="space-y-3">
+                                    {% csrf_token %}
+                                    <select name="artist_id" class="allot-select">
+                                        <option value="">— Choose an artist —</option>
+                                        {% for artist in artists %}
+                                            <option value="{{ artist.id }}" {% if booking.preferred_artist == artist %}selected{% endif %}>
+                                                {{ artist.user.get_full_name|default:artist.user.username }}{% if artist.experience_years %} · {{ artist.experience_years }}yr{% endif %}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit"
+                                        class="w-full py-2.5 rounded-xl bg-ember text-white text-[10px] uppercase font-bold tracking-widest hover:bg-ember/80 active:scale-[0.98] transition-all">
+                                        Allot Artist →
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+
+                            {% if booking.status == 'awaiting_verification' %}
+                            <!-- Price Verification -->
+                            <div class="rounded-2xl border border-purple-500/20 bg-gradient-to-b from-purple-500/[0.06] to-transparent p-5 glow-purple">
+                                <p class="text-[9px] uppercase font-bold tracking-[0.2em] text-purple-400/60 mb-1">Artist Proposed</p>
+                                <p class="text-3xl font-display text-white mb-4">₹{{ booking.proposed_price }}</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <form action="{% url 'custom_admin:verify_price' booking.id %}" method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="verify">
+                                        <button type="submit"
+                                            class="w-full py-2.5 rounded-xl bg-green-500/10 text-green-400 text-[10px] font-bold uppercase tracking-widest hover:bg-green-500/20 transition-all border border-green-500/20">
+                                            ✓ Approve
+                                        </button>
+                                    </form>
+                                    <form action="{% url 'custom_admin:verify_price' booking.id %}" method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="reject">
+                                        <button type="submit"
+                                            class="w-full py-2.5 rounded-xl bg-red-500/10 text-red-400 text-[10px] font-bold uppercase tracking-widest hover:bg-red-500/20 transition-all border border-red-500/10">
+                                            ✕ Reject
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if booking.status == 'approved' %}
+                            <div class="stat-chip border-green-500/20 bg-green-500/[0.04]">
+                                <p class="text-[9px] text-green-400/50 uppercase tracking-widest mb-1">Approved</p>
+                                {% if booking.final_price %}
+                                    <p class="text-2xl font-display text-green-400">₹{{ booking.final_price }}</p>
+                                {% endif %}
+                                <p class="text-[10px] text-iron/40 mt-1">
+                                    Artist: <span class="text-white/60">{{ booking.artist.user.username }}</span>
+                                </p>
+                            </div>
+                            {% endif %}
+
+                            {% if booking.status == 'awaiting_price' %}
+                            <div class="stat-chip border-blue-500/20 bg-blue-500/[0.04]">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></div>
+                                    <p class="text-[9px] text-blue-400/60 uppercase tracking-widest">Awaiting Artist Price</p>
+                                </div>
+                                <p class="text-xs text-iron/40">{{ booking.artist.user.username }} needs to submit their price.</p>
+                            </div>
+                            {% endif %}
+
+                            <!-- Cancel -->
+                            <a href="{% url 'update-booking-status' booking.id 'rejected' %}"
+                               class="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-transparent text-red-500/40 text-[10px] font-bold uppercase tracking-widest hover:bg-red-500/8 hover:text-red-400 transition-all border border-red-500/10">
+                                <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Cancel Booking
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        {% empty %}
+        <div class="flex flex-col items-center justify-center py-24 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mb-5">
+                <i data-lucide="calendar-off" class="w-7 h-7 text-iron/20"></i>
+            </div>
+            <p class="text-iron/30 text-sm">No bookings on record yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.booking-toggle').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+            const card = toggle.closest('.booking-card');
+            const wasOpen = card.classList.contains('open');
+            // Optionally close others:
+            // document.querySelectorAll('.booking-card').forEach(c => c.classList.remove('open'));
+            card.classList.toggle('open', !wasOpen);
+            if (window.lucide) lucide.createIcons();
+        });
+    });
+</script>
+{% endblock %}

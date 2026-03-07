@@ -42,11 +42,13 @@ class ArtistProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="artist_profile"
     )
+    profile_picture = models.ImageField(upload_to="artist_profiles/", null=True, blank=True)
     bio = models.TextField(blank=True)
     experience_years = models.PositiveIntegerField(default=0)
     instagram_handle = models.CharField(max_length=100, blank=True)
     availability_notes = models.TextField(blank=True)
     styles = models.ManyToManyField(TattooStyle, related_name="artists", blank=True)
+    is_verified = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["user__username"]
@@ -56,9 +58,18 @@ class ArtistProfile(models.Model):
 
 
 class Service(models.Model):
+    class Type(models.TextChoices):
+        TATTOO = "tattoo", "Tattoo"
+        PIERCING = "piercing", "Piercing"
+
     name = models.CharField(max_length=120)
+    service_type = models.CharField(
+        max_length=20, choices=Type.choices, default=Type.TATTOO
+    )
     description = models.TextField(blank=True)
-    price = models.DecimalField(max_digits=8, decimal_places=2)
+    price = models.DecimalField(
+        max_digits=8, decimal_places=2, help_text="Base price or fixed price for piercings."
+    )
     duration_minutes = models.PositiveIntegerField(default=60)
 
     class Meta:
@@ -89,23 +100,72 @@ class Artwork(models.Model):
 
 class Booking(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
+        PENDING_ALLOTMENT = "pending_allotment", "Awaiting Artist Allotment"
+        AWAITING_PRICE = "awaiting_price", "Awaiting Artist Price"
+        AWAITING_VERIFICATION = "awaiting_verification", "Awaiting Admin Verification"
         APPROVED = "approved", "Approved"
         REJECTED = "rejected", "Rejected"
+        COMPLETED = "completed", "Completed"
 
     client = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="bookings",
     )
+    # Admin allots this
     artist = models.ForeignKey(
-        ArtistProfile, on_delete=models.CASCADE, related_name="bookings"
+        ArtistProfile, 
+        on_delete=models.CASCADE, 
+        related_name="bookings",
+        null=True,
+        blank=True
+    )
+    # User preference
+    preferred_artist = models.ForeignKey(
+        ArtistProfile,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="preferred_bookings"
     )
     service = models.ForeignKey(Service, on_delete=models.PROTECT, related_name="bookings")
     scheduled_for = models.DateTimeField()
     status = models.CharField(
-        max_length=20, choices=Status.choices, default=Status.PENDING
+        max_length=30, choices=Status.choices, default=Status.PENDING_ALLOTMENT
     )
+    
+    # Tattoo specific details
+    price_range = models.CharField(max_length=100, blank=True, help_text="Expected budget range for the tattoo.")
+    placement = models.CharField(max_length=200, blank=True, help_text="Preferred location on the body (e.g. forearm, upper back).")
+    tattoo_description = models.TextField(blank=True, help_text="Detailed description of the design, theme, and specific elements you want to include.")
+    reference_photos = models.ImageField(upload_to="booking_references/", blank=True, null=True, help_text="Upload any reference images for the design or placement.")
+
+    # Piercing specific details
+    class PiercingTier(models.TextChoices):
+        BASIC = "basic", "Basic"
+        ADVANCED = "advanced", "Advanced"
+
+    BASIC_PIERCING_TYPES = [
+        "Lobe", "Double Lobe", "Helix", "Flat", "Nose (Nostril)", "Forward Helix", "Thin Septum"
+    ]
+    ADVANCED_PIERCING_TYPES = [
+        "Septum", "Eyebrow", "Tongue", "Lip", "Industrial", "Daith", "Tragus", "Rook", "Conch", "Navel"
+    ]
+
+    piercing_tier = models.CharField(
+        max_length=20, choices=PiercingTier.choices, blank=True,
+        help_text="Basic piercings are simpler and less painful. Advanced piercings are more complex and require more aftercare."
+    )
+    piercing_type = models.CharField(max_length=100, blank=True, help_text="Specific piercing selected (e.g. Helix, Septum).")
+    piercing_price_range = models.CharField(max_length=100, blank=True, help_text="Expected budget range for the piercing in ₹.")
+    
+    # Financials
+    advance_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Optional advance amount paid during booking.")
+    is_advance_paid = models.BooleanField(default=False)
+    proposed_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    is_price_verified = models.BooleanField(default=False)
+    final_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -115,6 +175,19 @@ class Booking(models.Model):
 
     def __str__(self) -> str:
         return f"{self.service.name} with {self.artist} for {self.client.username} on {self.scheduled_for:%Y-%m-%d}"
+
+    @property
+    def is_piercing(self) -> bool:
+        """True if this booking is for a piercing service.
+        Checks both the service_type field and the service name for robustness."""
+        return (
+            self.service.service_type == Service.Type.PIERCING
+            or "piercing" in self.service.name.lower()
+        )
+
+    @property
+    def is_tattoo(self) -> bool:
+        return not self.is_piercing
 
 
 
@@ -193,3 +266,58 @@ class GratitudeGift(models.Model):
         return self.title
 
 
+class ProductCategory(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name_plural = "Product Categories"
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Product(models.Model):
+    name = models.CharField(max_length=200)
+    category = models.ForeignKey(ProductCategory, on_delete=models.PROTECT, related_name="products")
+    description = models.TextField(blank=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    stock_quantity = models.PositiveIntegerField(default=0)
+    image = models.ImageField(upload_to="products/", null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Order(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        COMPLETED = "completed", "Completed"
+        CANCELLED = "cancelled", "Cancelled"
+
+    client = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="orders",
+    )
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="orders")
+    quantity = models.PositiveIntegerField(default=1)
+    total_price = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.PENDING
+    )
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"Order #{self.id} - {self.product.name} by {self.client.username}"

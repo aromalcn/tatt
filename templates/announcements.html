@@ -7,8 +7,8 @@
 
     <div class="mb-12 relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-            <h1 class="text-6xl page-title mb-4">Bulletins</h1>
-            <p class="text-iron/40 tracking-[0.2em] uppercase text-xs font-bold">Studio news and updates</p>
+            <h1 class="page-title mb-4">Bulletins</h1>
+            <p class="page-subtitle">Studio news and updates</p>
         </div>
         {% if user.is_authenticated and user.role == "artist" or user.is_superuser %}
         <a href="{% url 'announcement-create' %}" class="btn-ember text-xs py-2.5 px-7 tracking-widest uppercase self-start md:self-auto">

@@ -1,0 +1,48 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-6xl">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-5xl page-title mb-2">Tattoo Styles</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">Manage studio tattoo styles</p>
+        </div>
+        <a href="{% url 'custom_admin:style_add' %}" class="btn-primary flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Style
+        </a>
+    </div>
+
+    <div class="glass-panel overflow-hidden border-white/5">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-white/5 border-b border-white/5">
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Name</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Origin</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Description</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {% for style in styles %}
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="px-6 py-4 text-sm font-bold text-white">{{ style.name }}</td>
+                    <td class="px-6 py-4 text-xs text-iron/80">{{ style.origin|default:"-" }}</td>
+                    <td class="px-6 py-4 text-xs text-iron/60 max-w-sm truncate" title="{{ style.description }}">{{ style.description|truncatechars:50 }}</td>
+                    <td class="px-6 py-4 text-right space-x-2">
+                        <a href="{% url 'custom_admin:style_edit' style.pk %}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-white/50 hover:text-white text-[10px] font-bold uppercase tracking-wider transition-all duration-300">
+                            <i data-lucide="edit-2" class="w-3 h-3"></i> Edit
+                        </a>
+                        <a href="{% url 'custom_admin:style_delete' style.pk %}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white text-[10px] font-bold uppercase tracking-wider transition-all duration-300">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i> Delete
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-12 text-center text-xs text-iron/30 italic">No styles found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

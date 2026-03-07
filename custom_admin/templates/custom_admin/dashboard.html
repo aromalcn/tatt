@@ -1,0 +1,100 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-6xl">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-5xl page-title mb-2">Operational Overview</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">Studio Statistics & Management</p>
+        </div>
+        <div class="flex gap-4">
+            <div class="glass-panel px-6 py-3 border-white/5 flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                <span class="text-[10px] uppercase font-bold tracking-widest text-iron/60">System Online</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="glass-panel p-8 border-white/10 bg-white/[0.01]">
+            <p class="text-[10px] uppercase font-bold tracking-widest text-iron/30 mb-2">Total Bookings</p>
+            <h3 class="text-4xl font-display text-white">{{ total_bookings }}</h3>
+        </div>
+        <div class="glass-panel p-8 border-white/10 bg-white/[0.01]">
+            <p class="text-[10px] uppercase font-bold tracking-widest text-iron/30 mb-2">Pending Actions</p>
+            <h3 class="text-4xl font-display text-ember">{{ pending_bookings }}</h3>
+        </div>
+        <div class="glass-panel p-8 border-white/10 bg-white/[0.01]">
+            <p class="text-[10px] uppercase font-bold tracking-widest text-iron/30 mb-2">Craft Artists</p>
+            <h3 class="text-4xl font-display text-white">{{ total_artists }}</h3>
+        </div>
+        <div class="glass-panel p-8 border-white/10 bg-white/[0.01]">
+            <p class="text-[10px] uppercase font-bold tracking-widest text-iron/30 mb-2">Gallery Size</p>
+            <h3 class="text-4xl font-display text-white">{{ total_artworks }}</h3>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-10">
+        <!-- Recent Activity -->
+        <div class="lg:col-span-2">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-display text-white">Recent Logbook</h2>
+                <div class="h-px bg-white/5 flex-grow ml-6"></div>
+            </div>
+            
+            <div class="glass-panel overflow-hidden border-white/5">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/5">
+                            <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Timestamp</th>
+                            <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Entity</th>
+                            <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Status</th>
+                            <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Artist</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        {% for booking in recent_bookings %}
+                        <tr class="hover:bg-white/[0.02] transition-colors">
+                            <td class="px-6 py-4 text-xs text-iron/80">{{ booking.created_at|date:"M d, H:i" }}</td>
+                            <td class="px-6 py-4">
+                                <p class="text-xs font-bold text-white">{{ booking.client.username }}</p>
+                                <p class="text-[10px] text-iron/40 uppercase tracking-tighter">{{ booking.service.name }}</p>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-[9px] uppercase font-bold px-2 py-0.5 rounded-full 
+                                    {% if booking.status == 'approved' %}bg-green-500/10 text-green-400
+                                    {% elif booking.status == 'pending_allotment' or booking.status == 'awaiting_verification' %}bg-ember/10 text-ember
+                                    {% else %}bg-white/5 text-iron/40{% endif %}">
+                                    {{ booking.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-xs text-iron/60">{{ booking.artist.user.username }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-12 text-center text-xs text-iron/30 italic">No historical data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="lg:col-span-1">
+            <h2 class="text-xl font-display text-white mb-6">Quick Directives</h2>
+            <div class="space-y-4">
+                <div class="glass-panel p-6 border-white/5 hover:border-white/20 transition-all group">
+                    <p class="text-[10px] uppercase font-bold tracking-widest text-iron/40 mb-1">Database Access</p>
+                    <a href="/admin/" class="text-sm font-medium text-white group-hover:text-ember transition-colors">Legacy Django Admin</a>
+                </div>
+                <!-- Future features -->
+                <div class="glass-panel p-6 border-white/5 opacity-40">
+                    <p class="text-[10px] uppercase font-bold tracking-widest text-iron/40 mb-1">Financials</p>
+                    <span class="text-sm font-medium text-white">Projected: $---.--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

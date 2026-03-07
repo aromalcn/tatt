@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "studio",
+    "custom_admin",
 ]
 
 MIDDLEWARE = [

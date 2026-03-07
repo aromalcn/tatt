@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="relative overflow-hidden pt-12">
+<div class="relative overflow-hidden">
     <!-- Animated background blobs -->
     <div class="auth-blob" style="top: -10%; left: 5%; background: rgba(255, 255, 255, 0.05); width: 600px; height: 600px;"></div>
     <div class="auth-blob" style="bottom: 20%; right: 5%; animation-delay: -8s; background: rgba(255, 255, 255, 0.03); width: 500px; height: 500px;"></div>
 
-    <div class="max-w-6xl mx-auto px-4 relative z-10">
+    <div class="relative z-10">
         <!-- Hero Section -->
         <section class="text-center py-24 mb-12">
             <h1 class="text-8xl md:text-9xl auth-title mb-6 leading-none">Oja Tattoo</h1>
@@ -73,7 +73,13 @@
                             <a href="{% url 'artist-detail' artist.pk %}" class="glass-panel p-8 group border-white/20 hover:border-white/30 transition-all bg-white/[0.01]">
                                 <h3 class="text-2xl font-medium text-white mb-2 group-hover:text-ember transition-colors">{{ artist.user.get_full_name|default:artist.user.username }}</h3>
                                 <p class="text-[9px] text-iron/30 uppercase tracking-widest font-black mb-6">{{ artist.experience_years }} Years Crafting</p>
-                                <p class="text-sm text-iron/50 line-clamp-2 leading-relaxed">{{ artist.bio }}</p>
+                                <p class="text-sm text-iron/50 line-clamp-2 leading-relaxed mb-4">{{ artist.bio }}</p>
+                                {% if artist.availability_notes %}
+                                    <div class="mt-4 pt-4 border-t border-white/10 flex items-center gap-2">
+                                        <div class="w-1 h-1 rounded-full bg-ember"></div>
+                                        <span class="text-[9px] uppercase tracking-widest text-iron/40 font-bold italic line-clamp-1">{{ artist.availability_notes }}</span>
+                                    </div>
+                                {% endif %}
                             </a>
                         {% endfor %}
                     </div>

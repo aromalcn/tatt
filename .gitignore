@@ -1,4 +1,5 @@
 venv/
+.venv/
 __pycache__/
 *.log
 db.sqlite3
@@ -6,3 +7,11 @@ env/
 .env
 .DS_Store
 *.pyc
+*.pyo
+*.pyd
+.idea/
+.vscode/
+*.zip
+*.tar.gz
+*.rar
+media/

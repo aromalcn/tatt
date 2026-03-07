@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Marketplace - Oja Tattoo Studio{% endblock %}
+{% block content %}
+<div class="py-4">
+    <div class="mb-8">
+        <h1 class="page-title mb-4">Marketplace</h1>
+        <p class="page-subtitle">
+            Exclusive studio merchandise, aftercare products, and unique accessories curated by our artists.
+        </p>
+    </div>
+
+    <div class="flex gap-3 overflow-x-auto pb-4 hide-scrollbar mb-16">
+        <a href="{% url 'marketplace' %}" class="px-6 py-2 rounded-full text-xs uppercase tracking-widest font-bold whitespace-nowrap transition-all {% if not request.GET.category %}bg-ember text-white{% else %}bg-white/5 text-iron hover:bg-white/10{% endif %}">
+            All Items
+        </a>
+        {% for cat in categories %}
+        <a href="?category={{ cat.id }}" class="px-6 py-2 rounded-full text-xs uppercase tracking-widest font-bold whitespace-nowrap transition-all {% if request.GET.category == cat.id|stringformat:'s' %}bg-ember text-white{% else %}bg-white/5 text-iron hover:bg-white/10{% endif %}">
+            {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        {% for product in products %}
+        <a href="{% url 'marketplace_detail' product.pk %}" class="group block">
+            <div class="aspect-square relative overflow-hidden bg-white/5 rounded-2xl mb-6 border border-white/5 group-hover:border-white/20 transition-colors">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                {% else %}
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <i data-lucide="image" class="w-12 h-12 text-iron/20"></i>
+                    </div>
+                {% endif %}
+                
+                {% if product.stock_quantity == 0 %}
+                <div class="absolute top-4 right-4 bg-red-500/90 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full backdrop-blur-md">
+                    Sold Out
+                </div>
+                {% endif %}
+                
+                <div class="absolute bottom-4 left-4 bg-black/80 text-white text-sm font-mono px-4 py-2 rounded-lg backdrop-blur-md border border-white/10 group-hover:bg-ember transition-colors">
+                    ${{ product.price }}
+                </div>
+            </div>
+            
+            <div>
+                <span class="text-[10px] text-ember uppercase font-bold tracking-widest block mb-2">{{ product.category.name }}</span>
+                <h3 class="text-xl font-display text-white group-hover:text-ember transition-colors mb-2">{{ product.name }}</h3>
+                {% if product.stock_quantity > 0 and product.stock_quantity <= 5 %}
+                    <p class="text-xs text-amber-400 font-bold uppercase tracking-wider mb-2">Only {{ product.stock_quantity }} left!</p>
+                {% endif %}
+            </div>
+        </a>
+        {% empty %}
+        <div class="col-span-full glass-panel p-24 text-center rounded-2xl border-dashed border-white/10 mt-8">
+            <i data-lucide="package-search" class="w-16 h-16 text-iron/20 mx-auto mb-6"></i>
+            <h3 class="text-2xl font-display text-white mb-2">Nothing found</h3>
+            <p class="text-iron/60">We don't have any items in this category right now.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

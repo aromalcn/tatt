@@ -1,0 +1,68 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="w-full glass-panel p-12 relative overflow-hidden">
+    <div class="auth-blob" style="top: -10%; right: -10%; background: rgba(255, 255, 255, 0.03);"></div>
+    
+    <div class="relative z-10">
+        <div class="text-center mb-12">
+            <h1 class="text-6xl page-title mb-4">Secure Access</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.4em]">Official Personnel Only</p>
+        </div>
+
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+            
+            <div class="space-y-6">
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 ml-1">Identity</label>
+                    <div class="relative auth-input-wrapper">
+                        <input type="text" name="username" required placeholder="Administrator Username" 
+                               class="w-full bg-white/[0.03] border border-white/10 rounded-xl px-6 py-4 text-white placeholder:text-white/10 focus:outline-none focus:border-white/30 transition-all">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 ml-1">Authorization</label>
+                    <div class="relative auth-input-wrapper">
+                        <input type="password" id="password" name="password" required placeholder="Access Key" 
+                               class="w-full bg-white/[0.03] border border-white/10 rounded-xl px-6 py-4 text-white placeholder:text-white/10 focus:outline-none focus:border-white/30 transition-all pr-14">
+                        <button type="button" id="togglePassword" class="absolute right-6 top-1/2 -translate-y-1/2 text-white/20 hover:text-white transition-colors">
+                            <i data-lucide="eye" class="w-5 h-5" id="toggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-ember w-full py-5 text-sm tracking-[0.3em] uppercase hover:scale-[1.01] transition-all">
+                Authenticate
+            </button>
+        </form>
+        
+        <div class="mt-12 pt-8 border-t border-white/5 text-center">
+            <a href="{% url 'home' %}" class="text-[9px] uppercase tracking-widest text-white/20 hover:text-white transition">Return to Public Site</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const togglePassword = document.querySelector('#togglePassword');
+    const password = document.querySelector('#password');
+    const toggleIcon = document.querySelector('#toggleIcon');
+
+    togglePassword.addEventListener('click', function (e) {
+        // toggle the type attribute
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        
+        // toggle the icon
+        if (type === 'password') {
+            toggleIcon.setAttribute('data-lucide', 'eye');
+        } else {
+            toggleIcon.setAttribute('data-lucide', 'eye-off');
+        }
+        
+        // Refresh lucide icons
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

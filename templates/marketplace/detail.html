@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - Oja Marketplace{% endblock %}
+{% block content %}
+<div class="py-4">
+    <div class="mb-12">
+        <a href="{% url 'marketplace' %}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-iron/40 hover:text-white transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Shop
+        </a>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-16 lg:gap-24">
+        <!-- Image Section -->
+        <div class="aspect-square relative overflow-hidden bg-white/5 rounded-3xl border border-white/5">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="absolute inset-0 w-full h-full object-cover">
+            {% else %}
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <i data-lucide="image" class="w-24 h-24 text-iron/20"></i>
+                </div>
+            {% endif %}
+            
+            {% if product.stock_quantity == 0 %}
+            <div class="absolute inset-x-0 bottom-0 bg-red-500/90 text-white text-center font-bold uppercase tracking-widest py-4 backdrop-blur-md">
+                Currently Out of Stock
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Details Section -->
+        <div class="flex flex-col justify-center">
+            <div class="mb-8 border-b border-white/10 pb-8">
+                <span class="inline-block text-[10px] bg-white/5 px-3 py-1 rounded-full text-ember uppercase font-bold tracking-widest mb-6">{{ product.category.name }}</span>
+                <h1 class="text-5xl md:text-6xl font-display text-white mb-6 leading-tight">{{ product.name }}</h1>
+                <div class="text-3xl font-mono text-white/90">${{ product.price }}</div>
+            </div>
+
+            <div class="prose prose-invert prose-iron mb-12 max-w-none">
+                <p class="text-iron/70 leading-relaxed text-lg">{{ product.description|linebreaksbr }}</p>
+            </div>
+
+            {% if product.stock_quantity > 0 %}
+                <form action="{% url 'purchase_product' product.pk %}" method="post" class="glass-panel p-8 rounded-2xl border-white/5 space-y-6">
+                    {% csrf_token %}
+                    
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold uppercase tracking-widest text-iron">Quantity</label>
+                        <div class="flex items-center bg-white/5 rounded-lg border border-white/10 overflow-hidden">
+                            <button type="button" onclick="document.getElementById('qty').value = Math.max(1, parseInt(document.getElementById('qty').value) - 1)" class="w-12 h-12 flex items-center justify-center text-iron hover:bg-white/10 transition-colors border-r border-white/10">
+                                <i data-lucide="minus" class="w-4 h-4"></i>
+                            </button>
+                            <input type="number" id="qty" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" class="w-16 h-12 bg-transparent text-center font-mono text-white focus:outline-none appearance-none">
+                            <button type="button" onclick="document.getElementById('qty').value = Math.min({{ product.stock_quantity }}, parseInt(document.getElementById('qty').value) + 1)" class="w-12 h-12 flex items-center justify-center text-iron hover:bg-white/10 transition-colors border-l border-white/10">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {% if product.stock_quantity <= 5 %}
+                        <p class="text-xs text-amber-400 font-bold uppercase tracking-wider">Hurry! Only {{ product.stock_quantity }} items left in stock.</p>
+                    {% endif %}
+                    
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-iron/60 mb-2">Order Notes (Optional)</label>
+                        <textarea name="notes" rows="2" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:border-ember transition-all text-sm font-mono" placeholder="Size preference, special requests..."></textarea>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'client' %}
+                            <button type="submit" class="w-full btn-primary py-5 text-sm">
+                                Place Order
+                            </button>
+                        {% else %}
+                            <button disabled class="w-full bg-white/5 text-iron/40 font-bold uppercase tracking-widest py-5 rounded-lg border border-white/10 cursor-not-allowed text-xs">
+                                Only clients can make purchases
+                            </button>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={% url 'marketplace_detail' product.pk %}" class="block text-center w-full btn-secondary py-5 text-sm">
+                            Log In to Purchase
+                        </a>
+                    {% endif %}
+                </form>
+            {% else %}
+                <div class="glass-panel p-8 rounded-2xl border border-red-500/20 bg-red-500/5 text-center">
+                    <h3 class="text-xl font-display text-red-400 mb-2">Out of Stock</h3>
+                    <p class="text-iron/60">Check back later or contact the studio for restock information.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

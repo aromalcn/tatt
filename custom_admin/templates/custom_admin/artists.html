@@ -1,0 +1,72 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-6xl">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-5xl page-title mb-2">Artist Roster</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">Manage studio professionals</p>
+        </div>
+    </div>
+
+    <div class="glass-panel overflow-hidden border-white/5">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-white/5 border-b border-white/5">
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Artist</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Experience</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Instagram</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Styles</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40 text-right">Verification</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {% for artist in artists %}
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-4">
+                            {% if artist.profile_picture %}
+                                <img src="{{ artist.profile_picture.url }}" class="w-10 h-10 rounded-full object-cover">
+                            {% else %}
+                                <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
+                                    <i data-lucide="user" class="w-5 h-5 text-white/20"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <p class="text-xs font-bold text-white">{{ artist.user.get_full_name|default:artist.user.username }}</p>
+                                <p class="text-[10px] text-iron/40">{{ artist.user.email }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-xs text-iron/80">{{ artist.experience_years }} Years</td>
+                    <td class="px-6 py-4 text-xs text-ember">@{{ artist.instagram_handle }}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-1">
+                            {% for style in artist.styles.all %}
+                                <span class="bg-white/5 px-2 py-0.5 rounded text-[8px] uppercase tracking-tighter text-iron/60">{{ style.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        {% if artist.is_verified %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/10 text-green-400 text-[10px] font-bold uppercase tracking-wider">
+                                <i data-lucide="check-circle" class="w-3 h-3"></i>
+                                Verified
+                            </span>
+                        {% else %}
+                            <a href="{% url 'custom_admin:verify_artist' artist.pk %}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ember/10 text-ember hover:bg-ember hover:text-white text-[10px] font-bold uppercase tracking-wider transition-all duration-300">
+                                <i data-lucide="shield-check" class="w-3 h-3"></i>
+                                Verify Artist
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-12 text-center text-xs text-iron/30 italic">No artists found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

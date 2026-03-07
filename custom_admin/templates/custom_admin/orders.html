@@ -1,0 +1,59 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-6xl">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-5xl page-title mb-2">Marketplace Orders</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">Track client purchases and bookings</p>
+        </div>
+    </div>
+
+    <div class="glass-panel overflow-hidden border-white/5">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-white/5 border-b border-white/5">
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Order #</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Client</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Product</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Qty</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Total</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Status</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Date</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {% for order in orders %}
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="px-6 py-4 text-xs font-mono text-iron/60">#{{ order.id }}</td>
+                    <td class="px-6 py-4">
+                        <span class="text-sm font-bold text-white">{{ order.client.username }}</span>
+                        {% if order.client.email %}<div class="text-[10px] text-iron/40">{{ order.client.email }}</div>{% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-xs text-iron/80">{{ order.product.name }}</span>
+                    </td>
+                    <td class="px-6 py-4 text-xs text-iron/60 text-center font-bold">{{ order.quantity }}</td>
+                    <td class="px-6 py-4 text-xs font-mono text-ember">${{ order.total_price }}</td>
+                    <td class="px-6 py-4">
+                        {% if order.status == 'completed' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/10 text-green-400 text-[9px] font-bold uppercase tracking-wider">Completed</span>
+                        {% elif order.status == 'cancelled' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 text-red-500 text-[9px] font-bold uppercase tracking-wider">Cancelled</span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-500 text-[9px] font-bold uppercase tracking-wider">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-xs text-iron/60">
+                        {{ order.created_at|date:"M d, Y" }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-xs text-iron/30 italic">No orders found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
