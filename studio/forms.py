@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Announcement, ArtistProfile, Artwork, Booking, FlashDesign, GratitudeGift, MemoryShelfItem, User
+from .models import Announcement, ArtistProfile, Artwork, Booking, FlashDesign, GratitudeGift, MemoryShelfItem, PiercingOption, User
 
 
 class ArtistProfileForm(forms.ModelForm):
@@ -22,7 +22,7 @@ class BookingForm(forms.ModelForm):
             # Tattoo fields
             "price_range", "placement", "tattoo_description", "reference_photos",
             # Piercing fields
-            "piercing_tier", "piercing_type", "piercing_price_range",
+            "piercing_tier", "piercing_option",
             # General
             "advance_amount",
             "notes",
@@ -34,8 +34,7 @@ class BookingForm(forms.ModelForm):
             "tattoo_description": "Tattoo Description & Vision",
             "reference_photos": "Reference Photos",
             "piercing_tier": "Piercing Tier",
-            "piercing_type": "Piercing Type",
-            "piercing_price_range": "Expected Price Range (Piercing)",
+            "piercing_option": "Piercing Type",
             "advance_amount": "Optional Advance Amount (₹)",
         }
         widgets = {
@@ -43,9 +42,8 @@ class BookingForm(forms.ModelForm):
             "placement": forms.TextInput(attrs={"placeholder": "e.g. Forearm, Back, Leg, etc."}),
             "tattoo_description": forms.Textarea(attrs={"placeholder": "Describe your tattoo idea in detail. Mention style, theme, and specific elements to help the artist understand your vision.", "rows": 4}),
             "piercing_tier": forms.HiddenInput(),
-            "piercing_type": forms.HiddenInput(),
-            "piercing_price_range": forms.TextInput(attrs={"placeholder": "e.g. ₹500 - ₹2,000"}),
-            "advance_amount": forms.NumberInput(attrs={"placeholder": "e.g. 500", "min": "0"}),
+            "piercing_option": forms.HiddenInput(),
+            "advance_amount": forms.NumberInput(attrs={"placeholder": "e.g. 500", "min": "0", "step": "0.01"}),
             "notes": forms.Textarea(attrs={"placeholder": "Any other medical details or session preferences?", "rows": 3}),
         }
 
@@ -110,3 +108,18 @@ class SignupForm(UserCreationForm):
         return user
 
 
+class FinalPaymentUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = ["final_price"]
+        labels = {
+            "final_price": "Final Payment Amount (₹)"
+        }
+        widgets = {
+            "final_price": forms.NumberInput(attrs={
+                "class": "bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white w-full focus:border-ember/50 outline-none transition-all",
+                "placeholder": "Enter final amount paid",
+                "min": "0",
+                "step": "0.01"
+            })
+        }

@@ -36,9 +36,11 @@
                                     Artist: <span class="text-iron/80">{% if booking.artist %}{{ booking.artist.user.username }}{% else %}Awaiting Allotment{% endif %}</span>
                                 </p>
                                 {% if booking.final_price %}
-                                    <p class="text-sm text-green-400 font-bold mt-2">Price: ${{ booking.final_price }}</p>
+                                    <p class="text-sm text-green-400 font-bold mt-2">Price: ₹{{ booking.final_price }}</p>
                                 {% elif booking.proposed_price %}
-                                    <p class="text-sm text-blue-400 mt-2">Estimated Price: ${{ booking.proposed_price }} (Pending Verification)</p>
+                                    <p class="text-sm text-blue-400 mt-2">Estimated Price: ₹{{ booking.proposed_price }} (Pending Verification)</p>
+                                {% elif booking.is_piercing and booking.piercing_option %}
+                                    <p class="text-sm text-ember font-bold mt-2">Fixed Price: ₹{{ booking.piercing_option.price }}</p>
                                 {% endif %}
                             </div>
                             <div class="text-right">
@@ -68,10 +70,13 @@
             <!-- Artist Sessions Section -->
             {% if artist_bookings %}
             <section>
-                <h2 class="text-xl font-semibold text-white/90 mb-6 flex items-center gap-2">
-                    <i data-lucide="users" class="w-5 h-5 text-iron/40"></i>
-                    Assigned Sessions
-                </h2>
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-white/90 flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-iron/40"></i>
+                        Assigned Sessions
+                    </h2>
+                    <a href="{% url 'artist-past-sessions' %}" class="text-[10px] uppercase font-bold tracking-widest text-iron/40 hover:text-white transition">View Full History →</a>
+                </div>
                 <div class="grid gap-4">
                     {% for booking in artist_bookings %}
                     <div class="glass-panel p-6 bg-white/[0.02] border-white/30">
@@ -110,9 +115,9 @@
                                         {% endif %}
                                     </form>
                                 {% elif booking.status == 'awaiting_verification' %}
-                                    <p class="text-xs text-blue-400 italic">Price of ${{ booking.proposed_price }} submitted. Awaiting admin approval.</p>
+                                    <p class="text-xs text-blue-400 italic">Price of ₹{{ booking.proposed_price }} submitted. Awaiting admin approval.</p>
                                 {% elif booking.status == 'approved' %}
-                                    <p class="text-xs text-green-400 font-bold tracking-widest uppercase">Confirmed • ${{ booking.final_price }}</p>
+                                    <p class="text-xs text-green-400 font-bold tracking-widest uppercase">Confirmed • ₹{{ booking.final_price }}</p>
                                 {% endif %}
                             </div>
                             <div class="text-right">

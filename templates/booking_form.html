@@ -65,57 +65,33 @@
                 <!-- ── PIERCING FIELDS ── -->
                 <div id="piercing-fields" class="md:col-span-2 space-y-6 hidden">
 
-                    <!-- Tier Selection Cards -->
-                    <div id="tier-cards">
-                        <p class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1 mb-3">Piercing Tier</p>
-                        <div class="grid grid-cols-2 gap-4">
-                            <!-- Basic Card -->
-                            <div id="tier-basic" onclick="selectTier('basic')"
-                                class="tier-card cursor-pointer glass-panel p-5 border border-white/10 rounded-xl transition-all duration-200 hover:border-ember/50 group">
-                                <div class="flex items-center gap-2 mb-3">
-                                    <div class="w-2 h-2 rounded-full bg-iron/30 tier-dot group-hover:bg-ember/60 transition-colors"></div>
-                                    <p class="text-sm font-bold text-white/80 uppercase tracking-widest">Basic</p>
-                                </div>
-                                <p class="text-[10px] text-iron/40 leading-relaxed mb-3">Simpler piercings with shorter healing time.</p>
-                                <div class="flex flex-wrap gap-1">
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Lobe</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Helix</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Nose</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Flat</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">+more</span>
-                                </div>
-                            </div>
-                            <!-- Advanced Card -->
-                            <div id="tier-advanced" onclick="selectTier('advanced')"
-                                class="tier-card cursor-pointer glass-panel p-5 border border-white/10 rounded-xl transition-all duration-200 hover:border-ember/50 group">
-                                <div class="flex items-center gap-2 mb-3">
-                                    <div class="w-2 h-2 rounded-full bg-iron/30 tier-dot group-hover:bg-ember/60 transition-colors"></div>
-                                    <p class="text-sm font-bold text-white/80 uppercase tracking-widest">Advanced</p>
-                                </div>
-                                <p class="text-[10px] text-iron/40 leading-relaxed mb-3">Complex piercings requiring professional care.</p>
-                                <div class="flex flex-wrap gap-1">
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Septum</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Eyebrow</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Daith</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">Tragus</span>
-                                    <span class="text-[9px] px-2 py-0.5 rounded-full bg-white/5 text-iron/40">+more</span>
-                                </div>
-                            </div>
+                    <!-- Piercing Type Pills -->
+                    <div id="piercing-type-section">
+                        <p class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1 mb-3">Select Piercing Type</p>
+                        
+                        <!-- Basic Piercings -->
+                        <div id="basic-tier-container" class="mb-4">
+                            <p class="text-[10px] text-iron/40 mb-2 font-bold uppercase tracking-widest">Basic Tier</p>
+                            <div id="piercing-pills-basic" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        
+                        <!-- Advanced Piercings -->
+                        <div id="advanced-tier-container">
+                            <p class="text-[10px] text-iron/40 mb-2 font-bold uppercase tracking-widest">Advanced Tier</p>
+                            <div id="piercing-pills-advanced" class="flex flex-wrap gap-2"></div>
                         </div>
                     </div>
 
-                    <!-- Piercing Type Pills (shown after tier selected) -->
-                    <div id="piercing-type-section" class="hidden">
-                        <p class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1 mb-3">Select Piercing Type</p>
-                        <div id="piercing-pills" class="flex flex-wrap gap-2"></div>
-                    </div>
-
-                    <!-- Price Range for Piercing -->
-                    <div class="grid md:grid-cols-2 gap-6">
-                        <div class="space-y-1.5">
-                            <label class="block text-xs font-semibold uppercase tracking-widest text-iron/50 ml-1">Price Range (₹)</label>
-                            <div class="relative auth-input-wrapper">
-                                {{ form.piercing_price_range }}
+                    <!-- Selected Piercing Detail -->
+                    <div id="selected-piercing-detail" class="hidden glass-panel p-4 border border-ember/20 bg-ember/5 rounded-xl">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-[10px] uppercase font-bold tracking-widest text-iron/40">Fixed Amount</p>
+                                <p id="fixed-price-display" class="text-xl font-bold text-ember">₹0.00</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] uppercase font-bold tracking-widest text-iron/40">Includes</p>
+                                <p class="text-[10px] text-white/60">Standard jewelry & professional care</p>
                             </div>
                         </div>
                     </div>
@@ -156,15 +132,6 @@
         </form>
 
         <style>
-            .tier-card.selected {
-                border-color: rgba(235, 94, 40, 0.7);
-                background: rgba(235, 94, 40, 0.06);
-                box-shadow: 0 0 20px rgba(235, 94, 40, 0.1);
-            }
-            .tier-card.selected .tier-dot {
-                background: #eb5e28;
-                box-shadow: 0 0 8px rgba(235, 94, 40, 0.5);
-            }
             .piercing-pill {
                 cursor: pointer;
                 padding: 6px 14px;
@@ -191,44 +158,67 @@
         </style>
 
         <script>
-            const PIERCING_OPTIONS = {
-                basic: ["Lobe", "Double Lobe", "Helix", "Flat", "Nose (Nostril)", "Forward Helix", "Thin Septum"],
-                advanced: ["Septum", "Eyebrow", "Tongue", "Lip", "Industrial", "Daith", "Tragus", "Rook", "Conch", "Navel"]
+            // Populate piercing data from Django context
+            const PIERCING_DATA = {
+                "basic": [
+                    {% for opt in piercing_options %}
+                        {% if opt.tier == "basic" %}
+                            { id: "{{ opt.id }}", name: "{{ opt.name }}", price: "{{ opt.price }}" },
+                        {% endif %}
+                    {% endfor %}
+                ],
+                "advanced": [
+                    {% for opt in piercing_options %}
+                        {% if opt.tier == "advanced" %}
+                            { id: "{{ opt.id }}", name: "{{ opt.name }}", price: "{{ opt.price }}" },
+                        {% endif %}
+                    {% endfor %}
+                ]
             };
 
-            function selectTier(tier) {
-                // Visual selection
-                document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
-                document.getElementById('tier-' + tier).classList.add('selected');
-
-                // Set hidden input
-                document.querySelector('input[name="piercing_tier"]').value = tier;
-
-                // Populate piercing type pills
-                const pillsContainer = document.getElementById('piercing-pills');
-                const typeSection = document.getElementById('piercing-type-section');
-                pillsContainer.innerHTML = '';
-                document.querySelector('input[name="piercing_type"]').value = '';
-
-                PIERCING_OPTIONS[tier].forEach(opt => {
-                    const pill = document.createElement('button');
-                    pill.type = 'button';
-                    pill.className = 'piercing-pill';
-                    pill.textContent = opt;
-                    pill.onclick = () => selectPiercingType(opt, pill);
-                    pillsContainer.appendChild(pill);
-                });
-
-                typeSection.classList.remove('hidden');
-            }
-
-            function selectPiercingType(type, el) {
+            function selectPiercingType(opt, el) {
                 document.querySelectorAll('.piercing-pill').forEach(p => p.classList.remove('selected'));
                 el.classList.add('selected');
-                document.querySelector('input[name="piercing_type"]').value = type;
+                
+                // Set hidden input (FK ID)
+                document.querySelector('input[name="piercing_option"]').value = opt.id;
+                document.querySelector('input[name="piercing_tier"]').value = opt.tier;
+                
+                // Show price detail
+                document.getElementById('fixed-price-display').textContent = '₹' + opt.price;
+                document.getElementById('selected-piercing-detail').classList.remove('hidden');
+            }
+
+            function renderAllOptions() {
+                const basicContainer = document.getElementById('piercing-pills-basic');
+                const advancedContainer = document.getElementById('piercing-pills-advanced');
+                
+                if (basicContainer && advancedContainer) {
+                    basicContainer.innerHTML = '';
+                    advancedContainer.innerHTML = '';
+
+                    PIERCING_DATA['basic'].forEach(opt => {
+                        const pill = document.createElement('button');
+                        pill.type = 'button';
+                        pill.className = 'piercing-pill';
+                        pill.textContent = opt.name;
+                        pill.onclick = () => selectPiercingType({...opt, tier: 'basic'}, pill);
+                        basicContainer.appendChild(pill);
+                    });
+
+                    PIERCING_DATA['advanced'].forEach(opt => {
+                        const pill = document.createElement('button');
+                        pill.type = 'button';
+                        pill.className = 'piercing-pill';
+                        pill.textContent = opt.name;
+                        pill.onclick = () => selectPiercingType({...opt, tier: 'advanced'}, pill);
+                        advancedContainer.appendChild(pill);
+                    });
+                }
             }
 
             document.addEventListener('DOMContentLoaded', function() {
+                renderAllOptions();
                 const serviceSelect = document.querySelector('select[name="service"]');
                 const tattooFields = document.getElementById('tattoo-fields');
                 const piercingFields = document.getElementById('piercing-fields');
@@ -245,24 +235,23 @@
 
                     // Reset piercing selections when switching away
                     if (!isPiercing) {
-                        document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
-                        document.getElementById('piercing-type-section').classList.add('hidden');
+                        document.querySelectorAll('.piercing-pill').forEach(p => p.classList.remove('selected'));
+                        document.getElementById('selected-piercing-detail').classList.add('hidden');
                         document.querySelector('input[name="piercing_tier"]').value = '';
-                        document.querySelector('input[name="piercing_type"]').value = '';
+                        document.querySelector('input[name="piercing_option"]').value = '';
                     } else {
-                        const tierCardsSection = document.getElementById('tier-cards');
-                        if (isBasic) {
-                            tierCardsSection.classList.add('hidden');
-                            if (document.querySelector('input[name="piercing_tier"]').value !== 'basic') {
-                                selectTier('basic');
-                            }
-                        } else if (isAdvanced) {
-                            tierCardsSection.classList.add('hidden');
-                            if (document.querySelector('input[name="piercing_tier"]').value !== 'advanced') {
-                                selectTier('advanced');
-                            }
+                        const basicContainer = document.getElementById('basic-tier-container');
+                        const advancedContainer = document.getElementById('advanced-tier-container');
+                        
+                        if (isBasic && !isAdvanced) {
+                            basicContainer.classList.remove('hidden');
+                            advancedContainer.classList.add('hidden');
+                        } else if (isAdvanced && !isBasic) {
+                            advancedContainer.classList.remove('hidden');
+                            basicContainer.classList.add('hidden');
                         } else {
-                            tierCardsSection.classList.remove('hidden');
+                            basicContainer.classList.remove('hidden');
+                            advancedContainer.classList.remove('hidden');
                         }
                     }
                 }

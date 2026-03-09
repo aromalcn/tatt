@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
+from django.core.validators import MinValueValidator
 
 
 class User(AbstractUser):
@@ -79,6 +80,27 @@ class Service(models.Model):
         return self.name
 
 
+class PiercingOption(models.Model):
+    class Tier(models.TextChoices):
+        BASIC = "basic", "Basic"
+        ADVANCED = "advanced", "Advanced"
+
+    name = models.CharField(max_length=100, unique=True)
+    tier = models.CharField(max_length=20, choices=Tier.choices, default=Tier.BASIC)
+    price = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        validators=[MinValueValidator(0)],
+        help_text="Fixed price for this piercing type."
+    )
+
+    class Meta:
+        ordering = ["tier", "name"]
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.get_tier_display()}) - ₹{self.price}"
+
+
 class Artwork(models.Model):
     artist = models.ForeignKey(
         ArtistProfile, on_delete=models.CASCADE, related_name="artworks"
@@ -141,30 +163,46 @@ class Booking(models.Model):
     reference_photos = models.ImageField(upload_to="booking_references/", blank=True, null=True, help_text="Upload any reference images for the design or placement.")
 
     # Piercing specific details
-    class PiercingTier(models.TextChoices):
-        BASIC = "basic", "Basic"
-        ADVANCED = "advanced", "Advanced"
-
-    BASIC_PIERCING_TYPES = [
-        "Lobe", "Double Lobe", "Helix", "Flat", "Nose (Nostril)", "Forward Helix", "Thin Septum"
-    ]
-    ADVANCED_PIERCING_TYPES = [
-        "Septum", "Eyebrow", "Tongue", "Lip", "Industrial", "Daith", "Tragus", "Rook", "Conch", "Navel"
-    ]
-
     piercing_tier = models.CharField(
-        max_length=20, choices=PiercingTier.choices, blank=True,
+        max_length=20, choices=PiercingOption.Tier.choices, blank=True,
         help_text="Basic piercings are simpler and less painful. Advanced piercings are more complex and require more aftercare."
     )
-    piercing_type = models.CharField(max_length=100, blank=True, help_text="Specific piercing selected (e.g. Helix, Septum).")
-    piercing_price_range = models.CharField(max_length=100, blank=True, help_text="Expected budget range for the piercing in ₹.")
+    piercing_option = models.ForeignKey(
+        PiercingOption, 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        blank=True, 
+        verbose_name="Piercing Type",
+        help_text="Specific piercing selected (e.g. Helix, Septum)."
+    )
+    piercing_type = models.CharField(max_length=100, blank=True, help_text="Specific piercing selected (Legacy text field).")
+    # piercing_price_range removed as per user request
     
     # Financials
-    advance_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Optional advance amount paid during booking.")
+    advance_amount = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        null=True, 
+        blank=True, 
+        validators=[MinValueValidator(0)],
+        help_text="Optional advance amount paid during booking."
+    )
     is_advance_paid = models.BooleanField(default=False)
-    proposed_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    proposed_price = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        null=True, 
+        blank=True,
+        validators=[MinValueValidator(0)]
+    )
     is_price_verified = models.BooleanField(default=False)
-    final_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    final_price = models.DecimalField(
+        max_digits=10, 
+        decimal_places=2, 
+        null=True, 
+        blank=True,
+        validators=[MinValueValidator(0)]
+    )
 
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

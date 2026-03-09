@@ -179,16 +179,22 @@
                                         <i data-lucide="circle-dot" class="w-3 h-3 text-blue-400/50"></i>
                                         <p class="text-[9px] text-iron/35 uppercase tracking-widest">Piercing Type</p>
                                     </div>
-                                    <p class="text-sm font-semibold text-white">{{ booking.piercing_type|default:"Not specified" }}</p>
+                                    <p class="text-sm font-semibold text-white">{{ booking.piercing_option.name|default:booking.piercing_type|default:"Not specified" }}</p>
                                 </div>
                             </div>
 
                             <div class="stat-chip">
                                 <div class="flex items-center gap-1.5 mb-2">
                                     <i data-lucide="indian-rupee" class="w-3 h-3 text-blue-400/50"></i>
-                                    <p class="text-[9px] text-iron/35 uppercase tracking-widest">Expected Price Range</p>
+                                    <p class="text-[9px] text-iron/35 uppercase tracking-widest">Fixed Amount</p>
                                 </div>
-                                <p class="text-base font-semibold text-blue-300">{{ booking.piercing_price_range|default:"Not specified" }}</p>
+                                <p class="text-base font-semibold text-blue-300">
+                                    {% if booking.piercing_option %}
+                                        ₹{{ booking.piercing_option.price }}
+                                    {% else %}
+                                        {{ booking.piercing_price_range|default:"Not specified" }}
+                                    {% endif %}
+                                </p>
                             </div>
                             {% endif %}
 

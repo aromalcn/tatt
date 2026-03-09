@@ -1,0 +1,58 @@
+{% extends "custom_admin/base.html" %}
+{% block content %}
+<div class="max-w-6xl">
+    <div class="flex items-center justify-between mb-12">
+        <div>
+            <h1 class="text-5xl page-title mb-2">Piercing Options</h1>
+            <p class="text-iron/40 text-xs font-bold uppercase tracking-[0.3em]">Manage fixed prices for piercing types</p>
+        </div>
+        <a href="{% url 'custom_admin:piercing-option-add' %}" class="btn-ember px-6 py-3 text-xs uppercase tracking-widest font-bold">
+            Add New Option
+        </a>
+    </div>
+
+    <div class="glass-panel overflow-hidden border-white/5">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-white/5 border-b border-white/5">
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Piercing Name</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Tier</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40">Fixed Price</th>
+                    <th class="px-6 py-4 text-[10px] uppercase font-bold tracking-widest text-iron/40 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {% for option in options %}
+                <tr class="hover:bg-white/[0.02] transition-colors">
+                    <td class="px-6 py-4">
+                        <p class="text-xs font-bold text-white">{{ option.name }}</p>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-[10px] uppercase font-bold text-iron/60">
+                            {{ option.get_tier_display }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <p class="text-xs font-bold text-ember">₹{{ option.price }}</p>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-3">
+                            <a href="{% url 'custom_admin:piercing-option-edit' option.pk %}" class="text-iron/40 hover:text-white transition-colors">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </a>
+                            <a href="{% url 'custom_admin:piercing-option-delete' option.pk %}" class="text-iron/40 hover:text-red-400 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-12 text-center text-xs text-iron/30 italic">No piercing options defined yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

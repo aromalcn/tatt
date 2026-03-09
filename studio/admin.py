@@ -8,6 +8,7 @@ from .models import (
     FlashDesign,
     GratitudeGift,
     MemoryShelfItem,
+    PiercingOption,
     Service,
     TattooStyle,
     User,
@@ -77,6 +78,13 @@ class BookingAdmin(admin.ModelAdmin):
 class ServiceAdmin(admin.ModelAdmin):
     list_display = ("name", "price", "duration_minutes")
     search_fields = ("name", "description")
+
+
+@admin.register(PiercingOption)
+class PiercingOptionAdmin(admin.ModelAdmin):
+    list_display = ("name", "tier", "price")
+    list_filter = ("tier",)
+    search_fields = ("name",)
 
 
 @admin.register(Artwork)

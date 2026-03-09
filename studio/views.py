@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.views import LoginView
@@ -22,6 +23,7 @@ from .forms import (
     ArtworkForm,
     BookingForm,
     FlashDesignForm,
+    FinalPaymentUpdateForm,
     GratitudeGiftForm,
     MemoryShelfItemForm,
     SignupForm,
@@ -34,6 +36,7 @@ from .models import (
     FlashDesign,
     GratitudeGift,
     MemoryShelfItem,
+    PiercingOption,
     Service,
     TattooStyle,
     User,
@@ -44,6 +47,8 @@ from .models import (
 
 
 def home(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
     announcements = [a for a in Announcement.objects.all() if a.is_active()]
     flash_designs = FlashDesign.objects.filter(is_sold=False).select_related("artist")[:6]
     artists = ArtistProfile.objects.select_related("user").prefetch_related("styles")[:6]
@@ -138,14 +143,24 @@ class BookingCreateView(LoginRequiredMixin, RoleRequiredMixin, CreateView):
     model = Booking
     form_class = BookingForm
     template_name = "booking_form.html"
-    success_url = reverse_lazy("home")
+    success_url = reverse_lazy("dashboard")
 
     def get_form(self, *args, **kwargs):
         form = super().get_form(*args, **kwargs)
         return form
 
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["piercing_options"] = PiercingOption.objects.all()
+        return ctx
+
     def form_valid(self, form):
         form.instance.client = self.request.user
+        # For piercings, set the fixed price immediately
+        if form.instance.is_piercing and form.instance.piercing_option:
+            form.instance.proposed_price = form.instance.piercing_option.price
+            form.instance.is_price_verified = True
+        
         response = super().form_valid(form)
         advance_amount = self.object.advance_amount
         if advance_amount and advance_amount > 0:
@@ -178,7 +193,7 @@ def demo_payment_process(request):
                 messages.success(request, "Advance payment successful! Your booking request has been submitted.")
             except Booking.DoesNotExist:
                 messages.error(request, "Booking not found.")
-        return redirect('home')
+        return redirect('dashboard')
     return redirect('demo-payment')
 
 
@@ -360,10 +375,40 @@ class ArtistCalendarView(LoginRequiredMixin, RoleRequiredMixin, TemplateView):
         return ctx
 
 
+class ArtistPastSessionsView(LoginRequiredMixin, RoleRequiredMixin, ListView):
+    required_role = User.Role.ARTIST
+    model = Booking
+    template_name = "past_sessions.html"
+    context_object_name = "past_sessions"
+
+    def get_queryset(self):
+        # Fetching sessions where status is APPROVED or COMPLETED and date is in the past
+        return Booking.objects.filter(
+            artist=self.request.user.artist_profile,
+            status__in=[Booking.Status.APPROVED, Booking.Status.COMPLETED],
+            scheduled_for__lt=timezone.now()
+        ).order_by('-scheduled_for')
+
+class ArtistUpdatePaymentView(LoginRequiredMixin, RoleRequiredMixin, UpdateView):
+    required_role = User.Role.ARTIST
+    model = Booking
+    form_class = FinalPaymentUpdateForm
+    template_name = "artist_update_payment.html"
+    success_url = reverse_lazy("artist-past-sessions")
+
+    def get_queryset(self):
+        # Artist can only update their own bookings
+        return Booking.objects.filter(artist=self.request.user.artist_profile)
+
+    def form_valid(self, form):
+        messages.success(self.request, "Final payment updated successfully.")
+        return super().form_valid(form)
+
+
 class SignupView(FormView):
     template_name = "registration/signup.html"
     form_class = SignupForm
-    success_url = reverse_lazy("home")
+    success_url = reverse_lazy("dashboard")
 
     def form_valid(self, form):
         user = form.save()

@@ -82,6 +82,9 @@
                 <a href="{% url 'custom_admin:services' %}" class="nav-item {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
                     <i data-lucide="briefcase"></i> Services
                 </a>
+                <a href="{% url 'custom_admin:piercing-options' %}" class="nav-item {% if 'piercing-option' in request.resolver_match.url_name %}active{% endif %}">
+                    <i data-lucide="scissors"></i> Piercing Options
+                </a>
                 <a href="{% url 'custom_admin:styles' %}" class="nav-item {% if 'style' in request.resolver_match.url_name %}active{% endif %}">
                     <i data-lucide="palette"></i> Styles
                 </a>

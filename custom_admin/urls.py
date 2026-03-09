@@ -28,8 +28,14 @@ urlpatterns = [
     path('products/', views.AdminProductListView.as_view(), name='products'),
     path('products/add/', views.AdminProductCreateView.as_view(), name='product_add'),
     path('products/<int:pk>/edit/', views.AdminProductUpdateView.as_view(), name='product_edit'),
-    path('products/<int:pk>/delete/', views.AdminProductDeleteView.as_view(), name='product_delete'),
+    path('products/<int:pk>/delete/', views.AdminProductDeleteView.as_view(), name='product-delete'),
     path('orders/', views.AdminOrderListView.as_view(), name='orders'),
+    
+    # Piercing Options
+    path('piercing-options/', views.AdminPiercingOptionListView.as_view(), name='piercing-options'),
+    path('piercing-options/add/', views.AdminPiercingOptionCreateView.as_view(), name='piercing-option-add'),
+    path('piercing-options/<int:pk>/edit/', views.AdminPiercingOptionUpdateView.as_view(), name='piercing-option-edit'),
+    path('piercing-options/<int:pk>/delete/', views.AdminPiercingOptionDeleteView.as_view(), name='piercing-option-delete'),
     path('artists/<int:pk>/verify/', views.verify_artist, name='verify_artist'),
     path('login/', views.AdminLoginView.as_view(), name='login'),
     path('logout/', views.admin_logout, name='logout'),

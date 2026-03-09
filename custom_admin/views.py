@@ -7,7 +7,7 @@ from django.views.generic import TemplateView, ListView, CreateView, UpdateView,
 from django.contrib.auth.mixins import UserPassesTestMixin, LoginRequiredMixin
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from studio.models import Booking, ArtistProfile, Artwork, User, Announcement, Service, TattooStyle, ProductCategory, Product, Order
+from studio.models import Booking, ArtistProfile, Artwork, User, Announcement, Service, TattooStyle, ProductCategory, Product, Order, PiercingOption
 
 class SuperuserRequiredMixin(UserPassesTestMixin):
     def test_func(self):
@@ -68,6 +68,11 @@ def allot_artist(request, pk):
         booking.status = Booking.Status.AWAITING_PRICE
     else:
         booking.status = Booking.Status.APPROVED
+        # Set the fixed price for piercings
+        if booking.piercing_option:
+            booking.proposed_price = booking.piercing_option.price
+            booking.final_price = booking.piercing_option.price
+            booking.is_price_verified = True
     
     booking.save()
     messages.success(request, f"Artist {artist.user.username} allotted successfully.")
@@ -274,3 +279,39 @@ class AdminOrderListView(LoginRequiredMixin, SuperuserRequiredMixin, ListView):
     template_name = 'custom_admin/orders.html'
     context_object_name = 'orders'
     ordering = '-created_at'
+
+# Piercing Options CRUD
+class AdminPiercingOptionListView(LoginRequiredMixin, SuperuserRequiredMixin, ListView):
+    model = PiercingOption
+    template_name = 'custom_admin/piercing_options.html'
+    context_object_name = 'options'
+    ordering = ['tier', 'name']
+
+class AdminPiercingOptionCreateView(LoginRequiredMixin, SuperuserRequiredMixin, CreateView):
+    model = PiercingOption
+    fields = ['name', 'tier', 'price']
+    template_name = 'custom_admin/piercing_option_form.html'
+    success_url = reverse_lazy('custom_admin:piercing-options')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Piercing option '{form.instance.name}' added successfully.")
+        return super().form_valid(form)
+
+class AdminPiercingOptionUpdateView(LoginRequiredMixin, SuperuserRequiredMixin, UpdateView):
+    model = PiercingOption
+    fields = ['name', 'tier', 'price']
+    template_name = 'custom_admin/piercing_option_form.html'
+    success_url = reverse_lazy('custom_admin:piercing-options')
+
+    def form_valid(self, form):
+        messages.success(self.request, f"Piercing option '{form.instance.name}' updated successfully.")
+        return super().form_valid(form)
+
+class AdminPiercingOptionDeleteView(LoginRequiredMixin, SuperuserRequiredMixin, DeleteView):
+    model = PiercingOption
+    template_name = 'custom_admin/piercing_option_confirm_delete.html'
+    success_url = reverse_lazy('custom_admin:piercing-options')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, "Piercing option deleted successfully.")
+        return super().delete(request, *args, **kwargs)

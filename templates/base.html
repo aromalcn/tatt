@@ -11,6 +11,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=6" />
+    <link rel="icon" type="image/jpeg" href="{% static 'img/logo.jpg' %}">
   </head>
 
   <body class="bg-night text-iron min-h-screen">
@@ -21,16 +22,16 @@
         <div
           class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
-          <a
-            href="{% url 'home' %}"
-            class="font-brand text-2xl tracking-wide text-ember hover:text-white transition"
-            >Oja Tattoo & Piercing</a
-          >
+          <a href="{% url 'home' %}" class="flex items-center gap-3 transition group">
+            <img src="{% static 'img/logo.jpg' %}" alt="Oja Logo" class="w-12 h-12 rounded-full border border-ember/30 group-hover:border-ember transition-colors">
+            <span class="font-brand text-2xl tracking-wide text-ember hover:text-white transition">Oja</span>
+          </a>
           <div class="flex flex-wrap gap-4 text-sm">
             {% if user.is_authenticated and user.role == "artist" %}
               <!-- Artist Navigation -->
               <a class="nav-link font-bold text-white" href="{% url 'dashboard' %}">Dashboard</a>
               <a class="nav-link" href="{% url 'artist-calendar' %}">Calendar</a>
+              <a class="nav-link" href="{% url 'artist-past-sessions' %}">History</a>
               {% if user.artist_profile %}
                 <a class="nav-link" href="{% url 'artist-detail' user.artist_profile.pk %}">My Portfolio</a>
               {% endif %}

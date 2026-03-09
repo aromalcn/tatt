@@ -1,0 +1,50 @@
+{% extends "artist_base.html" %}
+
+{% block artist_content %}
+<div class="relative min-h-[80vh] flex items-center justify-center p-6">
+    <!-- Background Decor -->
+    <div class="auth-blob" style="top: -10%; left: 10%; background: rgba(235, 94, 40, 0.05);"></div>
+    <div class="auth-blob" style="bottom: -10%; right: 10%; background: rgba(255, 255, 255, 0.02);"></div>
+
+    <div class="glass-panel max-w-md w-full p-8 relative z-10">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-display text-white mb-2">Update Payment</h1>
+            <p class="text-sm text-iron/50">Recording final transaction for {{ object.service.name }}</p>
+        </div>
+
+        <div class="bg-white/[0.02] border border-white/5 rounded-2xl p-6 mb-8">
+            <div class="flex items-center justify-between mb-4 pb-4 border-b border-white/5">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-iron/40">Client</span>
+                <span class="text-sm text-white font-medium">{{ object.client.get_full_name|default:object.client.username }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-iron/40">Initial Proposed</span>
+                <span class="text-sm text-ember font-bold">₹{{ object.proposed_price }}</span>
+            </div>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="space-y-2">
+                <label for="{{ form.final_price.id_for_label }}" class="text-[10px] uppercase font-bold tracking-[0.2em] text-iron/30 ml-1">
+                    Confirmed Final Amount (₹)
+                </label>
+                {{ form.final_price }}
+                {% if form.final_price.errors %}
+                    <p class="text-[10px] text-red-400 mt-1">{{ form.final_price.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex flex-col gap-3 pt-4">
+                <button type="submit" class="btn-ember py-4 text-[10px] uppercase tracking-[0.2em] font-bold">
+                    Confirm Final Payment
+                </button>
+                <a href="{% url 'artist-past-sessions' %}" class="text-center py-2 text-[10px] uppercase tracking-widest text-iron/30 hover:text-white transition">
+                    Cancel & Return
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock artist_content %}

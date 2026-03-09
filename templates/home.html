@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block content %}
 <div class="relative overflow-hidden">
     <!-- Animated background blobs -->
@@ -8,6 +9,7 @@
     <div class="relative z-10">
         <!-- Hero Section -->
         <section class="text-center py-24 mb-12">
+            <img src="{% static 'img/logo.jpg' %}" alt="Oja Logo" class="w-24 h-24 mx-auto mb-8 rounded-full border border-ember/30 shadow-[0_0_30px_rgba(235,94,40,0.2)]">
             <h1 class="text-8xl md:text-9xl auth-title mb-6 leading-none">Oja Tattoo</h1>
             <p class="text-iron/40 tracking-[0.4em] uppercase text-xs font-bold">The intersection of art and identity</p>
             <div class="mt-12 flex justify-center gap-6">

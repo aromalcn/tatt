@@ -37,8 +37,16 @@
         </table>
     </div>
 
-    <div class="mt-8 p-6 glass-panel border-dashed border-white/10 text-center">
-        <p class="text-xs text-iron/40">To add or edit services, please use the <a href="/admin/studio/service/" class="text-ember hover:underline">Django Admin (Internal)</a> temporarily while we build the full custom editor.</p>
+    <div class="glass-panel p-8 text-center border-dashed border-white/20">
+        <p class="text-iron/40 text-sm mb-6 max-w-sm mx-auto leading-relaxed">Service management (types, basic descriptions) is handled via the secure system core.</p>
+        <div class="flex items-center justify-center gap-4">
+            <a href="/admin/studio/service/" target="_blank" class="px-8 py-3 glass-panel border-white/10 text-[10px] uppercase font-bold tracking-widest inline-flex items-center gap-2 hover:text-white transition-colors">
+                System Core Admin <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+            <a href="{% url 'custom_admin:piercing-options' %}" class="btn-ember px-8 py-3 text-[10px] uppercase font-bold tracking-widest">
+                Manage Piercing Prices
+            </a>
+        </div>
     </div>
 </div>
 {% endblock %}
