@@ -367,7 +367,6 @@ class ArtistCalendarView(LoginRequiredMixin, RoleRequiredMixin, TemplateView):
                 'reference_photos_url': s.reference_photos.url if getattr(s, 'reference_photos', None) else None,
                 'piercing_tier': s.piercing_tier,
                 'piercing_type': s.piercing_type,
-                'piercing_price_range': s.piercing_price_range,
                 'price': str(s.final_price) if s.final_price else "Not set",
                 'notes': s.notes or "No additional notes"
             })
